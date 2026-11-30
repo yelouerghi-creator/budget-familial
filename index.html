@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1e3a8a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Planificateur de budget familial mensuel / مخطط ميزانية الأسرة الشهري">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>ميزانية الأسرة · Budget Familial</title>
+<style>
+:root{
+  --accent:#1e3a8a; --accent2:#3b5bdb;
+  --bg:#f1f5f9; --card:#ffffff; --fg:#0f172a; --muted:#64748b; --line:#e2e8f0; --soft:#f1f5f9;
+  --good:#059669; --warn:#d97706; --bad:#dc2626; --nav:rgba(255,255,255,.96); --overlay:rgba(15,23,42,.55);
+  color-scheme:light;
+}
+html[data-dark="1"]{
+  --bg:#0b1220; --card:#121b2e; --fg:#f1f5f9; --muted:#94a3b8; --line:#222f4d; --soft:#1a2540;
+  --nav:rgba(18,27,46,.96); --good:#34d399; --warn:#fbbf24; --bad:#f87171; color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic","Noto Sans",Tahoma,Arial,sans-serif;font-size:14px;line-height:1.45;transition:background .2s,color .2s}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+[hidden]{display:none!important}
+.num{font-variant-numeric:tabular-nums}
+
+#app{max-width:480px;margin:0 auto;min-height:100dvh;padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+header.top{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 18px;border-radius:0 0 26px 26px;position:sticky;top:0;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top h1{margin:0;font-size:17px;font-weight:800;letter-spacing:-.01em}
+.top .sub{font-size:11.5px;opacity:.8;margin-top:1px;font-weight:600}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.logo{width:40px;height:40px;border-radius:13px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;flex:none}
+.logo svg{width:22px;height:22px}
+.top-actions{display:flex;gap:6px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.chip{padding:6px 11px;border-radius:12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:11.5px;font-weight:800;display:inline-flex;gap:6px;align-items:center}
+.chip:active{transform:scale(.96)}
+.saved{margin-inline-start:auto;font-size:11px;font-weight:700;opacity:.9}
+.icon-btn{width:40px;height:40px;border-radius:13px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.icon-btn svg{width:20px;height:20px}
+
+main{padding:16px}
+.tab{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 6px 18px rgba(15,23,42,.05)}
+html[data-dark="1"] .card{box-shadow:none}
+.card h2{margin:0 0 10px;font-size:13.5px;font-weight:800;letter-spacing:.01em}
+.muted{color:var(--muted)}
+.small{font-size:11.5px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:var(--soft);border-radius:16px;padding:10px;min-width:0}
+.kpi .l{font-size:10.5px;color:var(--muted);font-weight:700}
+.kpi .v{font-size:14px;font-weight:900;margin-top:2px;overflow-wrap:anywhere}
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:0}
+.hero .big{font-size:32px;font-weight:900;margin:4px 0 8px}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:800;background:rgba(255,255,255,.2)}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:99px;background:var(--accent2);transition:width .3s}
+.hero .bar{background:rgba(255,255,255,.25)}
+.hero .bar>i{background:#fff}
+.meter{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+.meter .row{font-size:11.5px;font-weight:700}
+
+.btn{padding:11px 14px;border-radius:16px;font-weight:900;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--soft);color:var(--fg);border:1px solid var(--line)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
+.btn.danger{background:transparent;color:var(--bad);border-color:var(--bad)}
+.btn.warn{background:rgba(217,119,6,.12);color:var(--warn);border-color:rgba(217,119,6,.4)}
+.btn.block{width:100%}
+.btns{display:flex;gap:8px}
+.btns>.btn{flex:1}
+.btns.col{flex-direction:column}
+
+input[type=text],input[type=number],input[type=password],select{width:100%;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--soft);outline:0;font-weight:700;font-size:13px;min-width:0}
+input:focus,select:focus{border-color:var(--accent2);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent2) 25%,transparent)}
+label.f{display:block;font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:5px}
+
+.legend{display:flex;flex-direction:column;gap:8px;margin-top:6px;padding-top:10px;border-top:1px solid var(--line)}
+.leg{display:flex;align-items:center;gap:8px;font-size:12.5px;min-width:0}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.leg .n{flex:1;font-weight:700;min-width:0;overflow-wrap:anywhere}
+.leg .p{color:var(--muted);font-size:11px;width:38px;text-align:end}
+.donut{display:flex;justify-content:center}
+.donut svg{width:210px;height:210px;max-width:100%}
+
+.cat-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.cat-ico{width:34px;height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.cat-head .t{flex:1;font-weight:900;min-width:0}
+.cat-total{font-weight:900;font-size:13px}
+.item{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed var(--line)}
+.item .nm{flex:1;min-width:0;font-weight:700;font-size:12.5px;overflow-wrap:anywhere}
+.item input{width:96px;text-align:end;flex:none;padding:8px 10px}
+.item .x,.x{width:30px;height:30px;border-radius:10px;color:var(--bad);font-size:14px;flex:none}
+.badge{font-size:9.5px;font-weight:900;padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--accent2) 18%,transparent);color:var(--accent2);margin-inline-start:6px}
+.add-form{display:flex;gap:8px;margin-top:8px}
+.add-form input{flex:1}
+.plan-row{padding:10px 0;border-top:1px solid var(--line)}
+.plan-row:first-of-type{border-top:0}
+.nums{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:5px;gap:6px;flex-wrap:wrap}
+.over{color:var(--bad);font-weight:800}
+.isub{font-size:10.5px;color:var(--muted);font-weight:700;margin-top:1px}
+.isub.over{color:var(--bad)}
+.irow{margin-top:8px;font-size:11.5px;color:var(--muted);font-weight:700}
+.irow .over{color:var(--bad)}
+.bar.thin{height:4px;margin-top:3px}
+textarea{width:100%;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--soft);font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.clog{padding:10px 0;border-top:1px solid var(--line)}
+.clog:first-of-type{border-top:0}
+.clist{margin:6px 0 0;padding-inline-start:18px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.log{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.log:first-of-type{border-top:0}
+.log .tx,.bill .tx{flex:1;min-width:0}
+.log .tx b,.bill .tx b{display:block;font-size:12.5px;overflow-wrap:anywhere}
+.empty{padding:14px 0;text-align:center;color:var(--muted);font-size:12.5px}
+
+.note{display:flex;flex-direction:column;gap:8px}
+.note h2{margin:0}
+.note.warnc{border-color:rgba(217,119,6,.5);background:color-mix(in srgb,var(--warn) 9%,var(--card))}
+.note.badc{border-color:rgba(220,38,38,.4)}
+.al{font-size:12.5px;font-weight:700;display:flex;gap:8px;align-items:flex-start}
+.al.over{color:var(--bad)}.al.near{color:var(--warn)}
+.big2{font-size:22px;font-weight:900}
+.ok{color:var(--good)}.bad{color:var(--bad)}.warnt{color:var(--warn)}
+.bill{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.bill:first-of-type{border-top:0}
+.check{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);color:transparent;font-weight:900;font-size:15px;flex:none;display:flex;align-items:center;justify-content:center}
+.check.on{background:var(--good);border-color:var(--good);color:#fff}
+.bill.paid .tx b{text-decoration:line-through;opacity:.6}
+.goal{padding:12px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.goal:first-of-type{border-top:0}
+.goal .bar>i{background:var(--good)}
+.stack{display:flex;flex-direction:column;gap:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tip{font-size:12.5px;display:flex;gap:8px}
+.hleg{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:6px}
+.hleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+.hist svg{width:100%;height:auto;display:block}
+ol.steps{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px;font-size:12.5px}
+
+.seg{display:flex;gap:8px}
+.seg .btn{flex:1}
+.seg .btn.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
+.swatches{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.sw{width:38px;height:38px;border-radius:50%;border:3px solid transparent;outline:0}
+.sw.on{border-color:var(--fg)}
+.arch{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+.arch:first-of-type{border-top:0}
+.arch .tx{flex:1;min-width:0}
+.arch .tx b{display:block;overflow-wrap:anywhere}
+.arch .btn{padding:7px 10px;font-size:11.5px}
+
+nav.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--nav);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:30}
+nav.bottom button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0;border-radius:16px;font-size:10.5px;font-weight:800;color:var(--muted);min-width:0}
+nav.bottom button .ni{display:flex;height:24px;align-items:center}
+nav.bottom button .ni svg{width:22px;height:22px}
+nav.bottom button.on{color:var(--accent2);background:color-mix(in srgb,var(--accent2) 12%,transparent)}
+.fab{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom,0px));inset-inline-end:max(16px,calc(50% - 224px));width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;line-height:1;box-shadow:0 10px 24px rgba(0,0,0,.3);z-index:35;display:flex;align-items:center;justify-content:center}
+.fab:active{transform:scale(.94)}
+
+#toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:#0f172a;color:#fff;border-radius:16px;padding:10px 14px;font-size:12.5px;font-weight:800;display:flex;gap:12px;align-items:center;max-width:calc(100% - 32px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#toast.err{background:#b91c1c}
+#toast button{color:#fbbf24;font-weight:900;font-size:12.5px}
+.overlay{position:fixed;inset:0;background:var(--overlay);z-index:50;display:flex;align-items:flex-end;justify-content:center;padding:16px;overflow-y:auto}
+.modal{background:var(--card);border-radius:24px;padding:18px;width:100%;max-width:440px;display:flex;flex-direction:column;gap:12px;margin-bottom:env(safe-area-inset-bottom,0px)}
+.modal h3{margin:0;font-size:15px;font-weight:900}
+.modal p{margin:0;color:var(--muted);font-size:12.5px}
+
+#lock{position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;padding:20px}
+.lock-card{background:var(--card);border-radius:28px;padding:24px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px;text-align:center}
+.lock-card .logo{font-size:40px}
+.lock-card h1{margin:0;font-size:18px;font-weight:900}
+.lock-card p{margin:0;color:var(--muted);font-size:12.5px}
+.lock-card input{text-align:center;letter-spacing:6px;font-size:18px}
+.err{color:var(--bad);font-size:12px;font-weight:800;min-height:16px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.prow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:13px 2px;border-top:1px solid var(--line);font-weight:800;font-size:13px;text-align:start}
+.prow:first-child{border-top:0}
+.prow .chev{color:var(--muted);font-size:20px;line-height:1}
+.fullpage{position:fixed;inset:0;z-index:70;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.pghead{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+.pghead h1{margin:0;font-size:16px;font-weight:900}
+.pghead .icon-btn{color:var(--fg);background:var(--soft);border-color:var(--line)}
+.pgbody{max-width:480px;margin:0 auto;padding:16px 16px calc(32px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+.pgbody p{margin:0 0 8px;font-size:13.5px;line-height:1.75}
+.pgbody p:last-child{margin-bottom:0}
+.clist.big{font-size:13px;color:var(--fg);gap:6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.authphone{display:flex;gap:8px;align-items:center}.authphone select{flex:0 0 auto;width:auto;max-width:55%}.authphone input{flex:1;min-width:0}
+</style>
+</head>
+<body>
+
+<noscript><p style="padding:20px">JavaScript required / يلزم تفعيل جافاسكريبت.</p></noscript>
+
+<div id="lock" hidden></div>
+
+<div id="app" hidden>
+  <header class="top" id="hdr"></header>
+  <main>
+    <section id="tab-summary" class="tab"></section>
+    <section id="tab-items" class="tab" hidden></section>
+    <section id="tab-tracker" class="tab" hidden>
+      <div class="card" id="trkForm"></div>
+      <div class="card" id="trkPlan"></div>
+      <div class="card" id="trkLogs"></div>
+    </section>
+    <section id="tab-plan" class="tab" hidden></section>
+    <section id="tab-settings" class="tab" hidden></section>
+  </main>
+  <button class="fab" id="fab" data-act="quick-add" type="button"></button>
+  <nav class="bottom" id="nav"></nav>
+</div>
+
+<div id="modalHost"></div>
+<div id="pageHost"></div>
+<div id="toastHost"></div>
+<input type="file" id="importFile" accept="application/json,.json" class="sr" tabindex="-1">
+
+<!-- Firebase (used only when FIREBASE_CONFIG below is filled in) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.1/firebase-app-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.1/firebase-auth-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.1/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* ---------- Helpers ---------- */
+var $ = function(s,r){return (r||document).querySelector(s)};
+var esc = function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var uid = function(p){return (p||'x')+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
+var clone = function(o){return JSON.parse(JSON.stringify(o))};
+function findBy(attr,val){ // safe lookup: ids from an imported file never reach a CSS selector
+  var n=document.querySelectorAll('['+attr+']');
+  for(var i=0;i<n.length;i++){if(n[i].getAttribute(attr)===val)return n[i]}
+  return null;
+}
+var storageOK=(function(){try{localStorage.setItem('fb_t','1');localStorage.removeItem('fb_t');return true}catch(e){return false}})();
+function safeGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function safeSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
+function safeDel(k){try{localStorage.removeItem(k)}catch(e){}}
+function hash(str){ // simple non-cryptographic hash, enough for a casual local lock
+  var h1=0xdeadbeef,h2=0x41c6ce57;
+  for(var i=0;i<str.length;i++){var ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return (4294967296*(2097151&h2)+(h1>>>0)).toString(36);
+}
+
+/* ---------- Version & changelog (bump APP_VERSION on every maintenance release) ---------- */
+var APP_VERSION='2.0.0';
+var CHANGELOG=[
+ {v:'2.0.0',d:'2026-11-30',ar:[
+   'جديد: تسجيل الدخول بالبريد الإلكتروني أو برقم الهاتف، وبياناتك تظهر على كل جهاز تدخل منه بحسابك',
+   'جديد: استعادة كلمة المرور عبر البريد الإلكتروني',
+   'جديد: بطاقة «الحساب» في الإعدادات تُظهر الحساب الحالي وحالة المزامنة، مع زر تسجيل الخروج',
+   'تغيير: كل حساب له بياناته الخاصة، ولا يصل إليها غيره',
+   'إزالة: سجل الإصدارات القديمة، ويظهر هنا آخر إصدار فقط'],
+  fr:[
+   'Nouveau : connexion par e-mail ou par téléphone ; vos données apparaissent sur chaque appareil où vous vous connectez',
+   'Nouveau : réinitialisation du mot de passe par e-mail',
+   'Nouveau : carte « Compte » dans les réglages avec le compte actuel, l’état de synchronisation et la déconnexion',
+   'Changement : chaque compte a ses propres données, inaccessibles aux autres',
+   'Suppression : l’historique des anciennes versions ; seule la dernière version est affichée']}
+];var LS_ERR='fb_errors_v1';
+
+/* ---------- Defaults ---------- */
+var LS_DATA='fb_budget_v1', LS_SET='fb_settings_v1', LS_ARCH='fb_archives_v1';
+var DEFAULT_INCOME=0;
+function defaultState(){return {income:0,logs:[],categories:[
+ {id:'housing',icon:'🏠',color:'#6366f1',name:{ar:'السكن',fr:'Logement'},items:[
+  {id:'rent',name:{ar:'الكراء',fr:'Loyer'},amount:0},
+  {id:'utilities',name:{ar:'الماء والكهرباء',fr:'Eau & électricité'},amount:0},
+  {id:'internet',name:{ar:'الإنترنت والهاتف',fr:'Internet & téléphone'},amount:0}]},
+ {id:'food',icon:'🛒',color:'#10b981',name:{ar:'التغذية',fr:'Alimentation'},items:[
+  {id:'groceries',name:{ar:'مشتريات البقالة',fr:'Courses'},amount:0},
+  {id:'veggies',name:{ar:'الخضر والفواكه',fr:'Fruits & légumes'},amount:0}]},
+ {id:'baby',icon:'🍼',color:'#ec4899',name:{ar:'الرضيعة',fr:'Bébé'},items:[
+  {id:'diapers',name:{ar:'الحفاظات',fr:'Couches'},amount:0},
+  {id:'milk',name:{ar:'الحليب',fr:'Lait'},amount:0},
+  {id:'pedia',name:{ar:'طبيب الأطفال واللقاحات',fr:'Pédiatre & vaccins'},amount:0},
+  {id:'babyclothes',name:{ar:'ملابس ومستلزمات',fr:'Vêtements & accessoires'},amount:0}]},
+ {id:'transport',icon:'🚗',color:'#f59e0b',name:{ar:'التنقل',fr:'Transport'},items:[
+  {id:'fuel',name:{ar:'وقود / نقل',fr:'Carburant / transport'},amount:0},
+  {id:'maintenance',name:{ar:'صيانة',fr:'Entretien'},amount:0}]},
+ {id:'health',icon:'💊',color:'#ef4444',name:{ar:'الصحة',fr:'Santé'},items:[
+  {id:'medicine',name:{ar:'أدوية',fr:'Médicaments'},amount:0},
+  {id:'insurance',name:{ar:'تأمين صحي',fr:'Mutuelle'},amount:0}]},
+ {id:'leisure',icon:'🎉',color:'#8b5cf6',name:{ar:'الترفيه',fr:'Loisirs'},items:[
+  {id:'outings',name:{ar:'خرجات',fr:'Sorties'},amount:0},
+  {id:'subs',name:{ar:'اشتراكات',fr:'Abonnements'},amount:0}]},
+ {id:'savings',icon:'🏦',color:'#14b8a6',name:{ar:'الادخار',fr:'Épargne'},items:[
+  {id:'emergency',name:{ar:'صندوق الطوارئ',fr:'Fonds d’urgence'},amount:0}]}
+],goals:[],bills:[]}}
+var DEFAULT_STATE=defaultState();
+
+var THEMES=[
+ {id:'navy',a:'#1e3a8a',b:'#3b5bdb'},{id:'emerald',a:'#047857',b:'#10b981'},{id:'rose',a:'#be123c',b:'#f43f5e'},
+ {id:'amber',a:'#b45309',b:'#f59e0b'},{id:'violet',a:'#5b21b6',b:'#8b5cf6'},{id:'teal',a:'#0f766e',b:'#14b8a6'}
+];
+
+/* ---------- i18n ---------- */
+var I18N={
+ar:{
+ dir:'rtl',cur:'د.م',rowHow:'كيف أستعمل التطبيق؟',rowPrivacy:'سياسة الخصوصية',rowTerms:'شروط الاستخدام',rowVersion:'الإصدار',helpSection:'المساعدة والمعلومات القانونية',close:'إغلاق',startHint:'ابدأ بكتابة دخلك في تبويب البنود',locale:'ar-MA-u-nu-latn',
+ appTitle:'ميزانية الأسرة',
+ tabSummary:'الملخص',tabItems:'البنود',tabTracker:'التتبع',tabPlan:'خطتي',tabSettings:'الإعدادات',
+ save:'حفظ التعديلات',archiveMonth:'حفظ الشهر',savedPrefix:'تم الحفظ:',savedNow:'الآن',
+ toastSaved:'تم حفظ الميزانية بنجاح ✓',toastExpense:'تم تسجيل المصروف ✓',
+ toastArchive:'تم حفظ النسخة الشهرية في الأرشيف ✓',toastArchiveLoaded:'تم تحميل الميزانية المحفوظة بنجاح ✓',
+ toastArchiveDeleted:'تمت إزالة النسخة من الأرشيف.',toastRemoved:function(n){return 'تمت إزالة «'+n+'»'},
+ toastRestored:'تمت استعادة البنود الافتراضية المحذوفة ✓',toastUndone:'تم التراجع واستعادة البند ✓',undo:'تراجع',
+ toastLogsCleared:'تمت إزالة جميع المصاريف المسجلة.',toastReset:'تمت استعادة الأسماء الافتراضية وتفريغ جميع الأرقام.',
+ toastAllDeleted:'تمت إزالة جميع البيانات المحفوظة نهائياً.',toastExported:'تم تصدير النسخة الاحتياطية (JSON) ✓',
+ toastImported:'تم استيراد الميزانية بنجاح ✓',toastImportError:'ملف النسخة الاحتياطية غير صالح.',
+ toastPinSet:'تم تفعيل رمز القفل ✓',toastPinRemoved:'تم إلغاء رمز القفل.',toastStorage:'تعذر الحفظ: مساحة التخزين ممنوعة أو ممتلئة.',
+ toastExpenseLeft:function(a,n,left){return 'تم تسجيل '+a+' في «'+n+'» · المتبقي: '+left},
+ noStorageTitle:'⚠️ هذه العارضة لا تحفظ البيانات',noStorageDesc:'أنت تفتح الملف داخل معاينة لا تسمح بالتخزين، لذلك تختفي بياناتك عند الإغلاق. افتح الملف في متصفح Chrome أو ثبّت التطبيق من رابط الاستضافة ليُحفظ كل شيء.',
+ toastRemoteFail:'تعذّر حفظ التغييرات على الخادم. ستُحاول مرة أخرى عند التعديل التالي.',toastQuota:'مساحة الميزانية المشتركة ممتلئة. احذف أرشيفاً قديماً.',toastOffline:'تعذّر الاتصال بالبيانات المشتركة. تعمل بالنسخة المحفوظة على هذا الجهاز.',toastSlow:'البيانات المشتركة تتأخر في الوصول. تُعرض النسخة المحفوظة على هذا الجهاز.',todaySpent:'مصروف اليوم',itemSpent:'صُرف',itemLbl:'البند',noItem:'بدون بند',chooseItem:'اختر البند',badAmount:'أدخل مبلغاً صحيحاً أكبر من 0 (يمكنك الكتابة بأرقام عربية أو لاتينية).',
+ confirmDelGoal:'حذف هذا الهدف؟',confirmImport:'استيراد هذا الملف سيستبدل الميزانية الحالية. هل تريد المتابعة؟',
+ staleTitle:'📅 مصاريف من شهر سابق',staleDesc:'سجل المصاريف يحتوي على عمليات من شهر سابق، وهذا يُنقص المتبقي هذا الشهر. احفظ الشهر وابدأ شهراً جديداً.',
+ aboutTitle:'ℹ️ حول التطبيق',versionLbl:'رقم الإصدار',changelogTitle:'سجل التحديثات',
+ diagTitle:'🛠️ تشخيص الأعطال',diagDesc:'إن ظهر خلل في التطبيق افتح التقرير وأرسله لي مع وصف المشكلة.',diagNone:'لا توجد أخطاء مسجلة 👍',diagShow:'عرض التقرير',diagClear:'مسح السجل',diagCopy:'نسخ',
+ toastUpdated:function(v){return 'تم تحديث التطبيق إلى الإصدار '+v+' ✓'},toastCopied:'تم نسخ التقرير ✓',toastCopyFail:'تعذّر النسخ تلقائياً، حدّد النص وانسخه يدوياً.',
+ toastBillPaid:'تم تسجيل دفع الفاتورة في التتبع ✓',toastGoal:'تمت إضافة المبلغ إلى الهدف ✓',toastNewMonth:'تم حفظ الشهر وبدء شهر جديد ✓',
+ surplusTitle:'الفائض / العجز الشهري',healthGood:'فائض مريح للطوارئ',healthTight:'فائض محدود (< 300 د.م)',healthDeficit:'تنبيه: عجز شهري',
+ savingsRate:'نسبة الادخار',expenseRatio:'نسبة استهلاك الدخل',income:'الدخل الصافي',expenses:'إجمالي المصاريف',dailyAvg:'المعدل اليومي',perDay:'/يوم',
+ chartTitle:'توزيع النفقات الشهرية',editItems:'تعديل البنود ←',
+ leftTitle:'المتبقي من المصاريف المخططة',leftNeg:'تجاوزت مجموع المصاريف المخططة لهذا الشهر.',
+ leftPerDay:function(v,d){return 'حوالي '+v+' في اليوم لبقية الشهر ('+d+' يوماً)'},
+ alertsTitle:'تنبيهات الميزانية',
+ alertOver:function(n,v){return '«'+n+'»: تجاوز المخطط بـ '+v},alertNear:function(n,p){return '«'+n+'»: استهلكت '+p+'% من المخطط'},
+ upcomingTitle:'فواتير قادمة',noUpcoming:'لا توجد فواتير غير مدفوعة 🎉',seeAll:'عرض الكل ←',
+ tipsTitle:'نصائح سريعة',
+ tipDeficit:function(v){return 'مصاريفك المخططة تتجاوز دخلك بـ '+v+'. ابدأ بتخفيض البنود غير الأساسية.'},
+ tipSave:'نسبة الادخار أقل من 10%. حاول ادخار 10 إلى 20% من الدخل.',
+ tipBig:function(n,p){return 'بند «'+n+'» هو الأكبر ويستهلك '+p+'% من مصاريفك.'},
+ tipGood:'ميزانيتك متوازنة. استمر في تسجيل مصاريفك لتتبع الفعلي.',
+ historyTitle:'مقارنة الأشهر المحفوظة',historyEmpty:'احفظ شهراً في الأرشيف لتظهر المقارنة هنا.',
+ backupTitle:'⚠️ احفظ نسخة احتياطية',backupDesc:'بياناتك مخزنة على هذا الهاتف فقط. حمّل نسخة احتياطية كل أسبوعين حتى لا تضيع إذا مُسحت بيانات المتصفح.',backupBtn:'⬇️ تصدير الآن',
+ netIncome:'الدخل الشهري الصافي',newBadge:'جديد',remove:'إزالة',addItem:'+ إضافة',addItemPh:'اسم البند الجديد...',
+ stripTitle:'حفظ التغييرات أو أرشفة الشهر',stripSub:'يتم حفظ تعديلاتك محلياً على هاتفك فوراً',saveNow:'💾 حفظ الآن',restoreDefaults:'↺ استعادة البنود الافتراضية المحذوفة',
+ logHeading:'تسجيل مصروف فعلي',categoryLbl:'الفئة',amountPh:'المبلغ (درهم)',notePh:'ملاحظة (مثلاً: خضر الأسبوع، فاتورة الماء...)',addExpense:'💾 حفظ العملية',
+ planVsActual:'مقارنة المخطط بالفعلي',planned:'المخطط',actual:'الفعلي',remaining:'المتبقي',overBy:'تجاوز',
+ loggedTitle:'سجل المصاريف',clearAll:'🗑️ إزالة الكل',noLogs:'لا توجد مصاريف مسجلة بعد في هذا الشهر.',filterAll:'كل الفئات',
+ fab:'تسجيل مصروف',
+ billsTitle:'فواتير الشهر',noBills:'لم تضف فواتير بعد.',billName:'اسم الفاتورة',billAmount:'المبلغ',billDay:'يوم الاستحقاق (1-31)',noCategory:'بدون فئة',
+ addBill:'+ إضافة فاتورة',dayLbl:function(d){return 'يوم '+d},paid:'مدفوعة',dueToday:'تستحق اليوم',
+ dueIn:function(d){return 'بعد '+d+' يوم'},overdue:function(d){return 'متأخرة '+d+' يوم'},unpaidTotal:'غير مدفوع:',
+ billHint:'عند وضع ✓ يُسجَّل المبلغ تلقائياً كمصروف في الفئة المختارة.',
+ goalsTitle:'أهداف الادخار',noGoals:'لم تضف أهدافاً بعد.',goalName:'اسم الهدف',goalTarget:'المبلغ المطلوب',addGoal:'+ إضافة هدف',goalAmountPh:'مبلغ تضيفه',goalAdd:'أضف',goalDone:'تحقق الهدف 🎉',
+ settingsTitle:'الإعدادات والتخصيص',settingsSub:'الألوان واللغة والحفظ والأرشفة وإدارة البيانات',
+ language:'🌐 اللغة / Langue',theme:'🎨 الألوان / Thème',darkMode:'🌙 الوضع الليلي',on:'مفعّل',off:'متوقف',
+ saveSection:'💾 الحفظ والنسخ الاحتياطي',saveArchive:'حفظ الشهر في الأرشيف',exportJson:'تصدير نسخة JSON',importJson:'استيراد نسخة JSON',
+ newMonth:'🔄 بدء شهر جديد',newMonthDesc:'يحفظ الشهر الحالي في الأرشيف، ثم يفرّغ المصاريف المسجلة ويعيد الفواتير إلى «غير مدفوعة». الميزانية والأهداف تبقى كما هي.',newMonthConfirm:'ابدأ شهراً جديداً',
+ archivesTitle:'📚 الميزانيات الشهرية المحفوظة',noArchives:'لا توجد نسخ شهرية محفوظة بعد.',load:'تحميل',del:'حذف',
+ dangerTitle:'🗑️ خيارات الإزالة',dangerLogs:'1. إزالة جميع المصاريف المسجلة',dangerReset:'2. استعادة الأسماء الافتراضية وتفريغ الأرقام',dangerAll:'3. حذف جميع البيانات المحفوظة نهائياً',
+ archiveTitle:'حفظ نسخة شهرية في الأرشيف',archiveDesc:'أدخل اسم الشهر لحفظ نسخة كاملة من ميزانيتك ومصاريفك المسجلة:',archiveLabel:'اسم الشهر / النسخة',archiveConfirm:'💾 حفظ في الأرشيف',
+ cancel:'إلغاء',confirmTitle:'تأكيد الإزالة',confirmYes:'نعم، تأكيد',
+ confirmLogs:'هل تريد إزالة جميع المصاريف المسجلة في التتبع؟',confirmReset:'هل تريد استعادة الأسماء الافتراضية وتفريغ كل الأرقام (الدخل والبنود)؟ المصاريف المسجلة تبقى.',
+ confirmAll:'تحذير: سيتم حذف الميزانية والمصاريف المسجلة وجميع النسخ المحفوظة نهائياً!',confirmLoad:'تحميل هذه النسخة سيستبدل الميزانية الحالية. هل تريد المتابعة؟',confirmDelArchive:'حذف هذه النسخة من الأرشيف؟',
+ pinTitle:'🔒 رمز القفل',pinHintOn:'الرمز مفعّل: يُطلب عند فتح التطبيق.',pinHintOff:'اختياري: رمز من 4 إلى 8 أرقام لقفل التطبيق على هذا الجهاز.',
+ pinSet:'تفعيل الرمز',pinChange:'تغيير الرمز',pinRemove:'إلغاء الرمز',pinEnter:'أدخل رمز القفل',pinCreate:'اختر رمز قفل (4 إلى 8 أرقام)',pinConfirm:'أعد إدخال الرمز',
+ pinUnlock:'فتح',pinSaveBtn:'حفظ الرمز',pinWrong:'الرمز غير صحيح',pinMismatch:'الرمزان غير متطابقين',pinShort:'يجب أن يكون الرمز من 4 إلى 8 أرقام',
+ pinNote:'قفل بسيط على هذا الجهاز فقط. لا يحمي ملف النسخة الاحتياطية.',
+ installTitle:'📲 تثبيت التطبيق',installDesc:'أضفه إلى الشاشة الرئيسية ليعمل كتطبيق حقيقي وبدون إنترنت.',installBtn:'تثبيت الآن',
+ installManual:'في Chrome: القائمة ⋮ ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». في iPhone (Safari): زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».',
+ helpTitle:'❓ كيف أستعمل التطبيق؟',
+ help1:'في تبويب «البنود» اكتب دخلك الشهري وعدّل مبلغ كل بند.',
+ help2:'كلما صرفت مبلغاً اضغط الزر ＋ وسجّله. تجد المقارنة مع المخطط في «التتبع».',
+ help3:'في «خطتي» أضف فواتيرك وأهدافك. ضع ✓ عند دفع الفاتورة.',
+ help4:'في آخر الشهر اضغط «بدء شهر جديد» ليُحفظ الشهر في الأرشيف.',
+ help5:'حمّل نسخة احتياطية من الإعدادات مرة كل أسبوعين.',
+ welcomeTitle:'مرحباً 👋',welcomeDesc:'ثلاث خطوات تكفي للبدء:',welcomeStart:'ابدأ الآن'
+},
+fr:{
+ dir:'ltr',cur:'DH',rowHow:'Comment utiliser l’application ?',rowPrivacy:'Politique de confidentialité',rowTerms:'Conditions d’utilisation',rowVersion:'Version',helpSection:'Aide et mentions légales',close:'Fermer',startHint:'Commencez par saisir votre revenu dans Postes',locale:'fr-FR',
+ appTitle:'Budget Familial',
+ tabSummary:'Résumé',tabItems:'Postes',tabTracker:'Suivi',tabPlan:'Mon plan',tabSettings:'Réglages',
+ save:'Enregistrer',archiveMonth:'Sauvegarder ce mois',savedPrefix:'Enregistré :',savedNow:'À l’instant',
+ toastSaved:'Budget enregistré avec succès ✓',toastExpense:'Dépense enregistrée ✓',
+ toastArchive:'Mois sauvegardé dans les archives ✓',toastArchiveLoaded:'Budget archivé chargé avec succès ✓',
+ toastArchiveDeleted:'Archive supprimée.',toastRemoved:function(n){return '« '+n+' » supprimé'},
+ toastRestored:'Postes par défaut restaurés ✓',toastUndone:'Poste restauré avec succès ✓',undo:'Annuler',
+ toastLogsCleared:'Toutes les dépenses suivies ont été supprimées.',toastReset:'Noms par défaut restaurés, tous les montants vidés.',
+ toastAllDeleted:'Toutes les données enregistrées ont été supprimées.',toastExported:'Sauvegarde JSON exportée ✓',
+ toastImported:'Budget importé avec succès ✓',toastImportError:'Fichier de sauvegarde invalide.',
+ toastPinSet:'Code de verrouillage activé ✓',toastPinRemoved:'Code de verrouillage supprimé.',toastStorage:'Enregistrement impossible : stockage bloqué ou plein.',
+ toastExpenseLeft:function(a,n,left){return a+' enregistrés dans « '+n+' » · Reste : '+left},
+ noStorageTitle:'⚠️ Ce lecteur n’enregistre pas les données',noStorageDesc:'Vous ouvrez le fichier dans un aperçu qui bloque le stockage : vos données disparaissent à la fermeture. Ouvrez le fichier dans Chrome ou installez l’application depuis le lien d’hébergement pour tout conserver.',
+ toastRemoteFail:'Impossible d’enregistrer sur le serveur. Nouvelle tentative à la prochaine modification.',toastQuota:'L’espace partagé est plein. Supprimez une ancienne archive.',toastOffline:'Impossible de joindre les données partagées. La copie locale est utilisée.',toastSlow:'Les données partagées tardent à arriver. La copie locale de cet appareil est affichée.',todaySpent:'Dépensé aujourd’hui',itemSpent:'Dépensé',itemLbl:'Poste',noItem:'Sans poste',chooseItem:'Choisissez un poste',badAmount:'Saisissez un montant valide supérieur à 0.',
+ confirmDelGoal:'Supprimer cet objectif ?',confirmImport:'Importer ce fichier remplacera le budget actuel. Continuer ?',
+ staleTitle:'📅 Dépenses d’un mois précédent',staleDesc:'Le suivi contient des opérations d’un mois précédent, ce qui réduit le reste de ce mois. Sauvegardez le mois et commencez un nouveau mois.',
+ aboutTitle:'ℹ️ À propos',versionLbl:'Numéro de version',changelogTitle:'Historique des mises à jour',
+ diagTitle:'🛠️ Diagnostic',diagDesc:'En cas de problème, ouvrez le rapport et envoyez-le moi avec une description.',diagNone:'Aucune erreur enregistrée 👍',diagShow:'Voir le rapport',diagClear:'Effacer le journal',diagCopy:'Copier',
+ toastUpdated:function(v){return 'Application mise à jour en version '+v+' ✓'},toastCopied:'Rapport copié ✓',toastCopyFail:'Copie automatique impossible : sélectionnez le texte et copiez-le.',
+ toastBillPaid:'Paiement enregistré dans le suivi ✓',toastGoal:'Montant ajouté à l’objectif ✓',toastNewMonth:'Mois sauvegardé, nouveau mois commencé ✓',
+ surplusTitle:'Excédent / Déficit mensuel',healthGood:'Excédent confortable',healthTight:'Excédent serré (< 300 DH)',healthDeficit:'Alerte : Déficit mensuel',
+ savingsRate:'Taux d’épargne',expenseRatio:'Part du revenu utilisée',income:'Revenu net',expenses:'Total dépenses',dailyAvg:'Moyenne / jour',perDay:'/jour',
+ chartTitle:'Répartition des dépenses mensuelles',editItems:'Modifier les postes →',
+ leftTitle:'Reste du budget prévu',leftNeg:'Vous avez dépassé le total prévu pour ce mois.',
+ leftPerDay:function(v,d){return 'Environ '+v+' par jour jusqu’à la fin du mois ('+d+' j)'},
+ alertsTitle:'Alertes budget',
+ alertOver:function(n,v){return '« '+n+' » : dépassement de '+v},alertNear:function(n,p){return '« '+n+' » : '+p+' % du prévu utilisé'},
+ upcomingTitle:'Prochaines factures',noUpcoming:'Aucune facture à payer 🎉',seeAll:'Tout voir →',
+ tipsTitle:'Conseils rapides',
+ tipDeficit:function(v){return 'Vos dépenses prévues dépassent votre revenu de '+v+'. Commencez par réduire les postes non essentiels.'},
+ tipSave:'Votre taux d’épargne est sous 10 %. Visez 10 à 20 % du revenu.',
+ tipBig:function(n,p){return '« '+n+' » est le plus gros poste : '+p+' % de vos dépenses.'},
+ tipGood:'Votre budget est équilibré. Continuez à noter vos dépenses pour suivre le réel.',
+ historyTitle:'Comparaison des mois archivés',historyEmpty:'Sauvegardez un mois dans les archives pour voir la comparaison ici.',
+ backupTitle:'⚠️ Faites une sauvegarde',backupDesc:'Vos données sont stockées sur ce téléphone uniquement. Exportez une copie toutes les 2 semaines pour ne rien perdre si les données du navigateur sont effacées.',backupBtn:'⬇️ Exporter maintenant',
+ netIncome:'Revenu mensuel net',newBadge:'Nouveau',remove:'Supprimer',addItem:'+ Ajouter',addItemPh:'Nom du nouveau poste...',
+ stripTitle:'Enregistrer ou archiver ce mois',stripSub:'Vos modifications sont sauvegardées sur votre téléphone',saveNow:'💾 Enregistrer',restoreDefaults:'↺ Restaurer les postes par défaut supprimés',
+ logHeading:'Enregistrer une dépense réelle',categoryLbl:'Catégorie',amountPh:'Montant (DH)',notePh:'Note (ex : légumes, facture eau...)',addExpense:'💾 Enregistrer',
+ planVsActual:'Comparaison Prévu vs Réel',planned:'Prévu',actual:'Réel',remaining:'Restant',overBy:'Dépassement',
+ loggedTitle:'Historique des dépenses',clearAll:'🗑️ Tout supprimer',noLogs:'Aucune dépense enregistrée pour ce mois.',filterAll:'Toutes les catégories',
+ fab:'Ajouter une dépense',
+ billsTitle:'Factures du mois',noBills:'Aucune facture ajoutée.',billName:'Nom de la facture',billAmount:'Montant',billDay:'Jour d’échéance (1-31)',noCategory:'Sans catégorie',
+ addBill:'+ Ajouter une facture',dayLbl:function(d){return 'le '+d},paid:'Payée',dueToday:'À payer aujourd’hui',
+ dueIn:function(d){return 'dans '+d+' j'},overdue:function(d){return 'en retard de '+d+' j'},unpaidTotal:'À payer :',
+ billHint:'Cocher ✓ enregistre automatiquement le montant comme dépense dans la catégorie choisie.',
+ goalsTitle:'Objectifs d’épargne',noGoals:'Aucun objectif ajouté.',goalName:'Nom de l’objectif',goalTarget:'Montant visé',addGoal:'+ Ajouter un objectif',goalAmountPh:'Montant à ajouter',goalAdd:'Ajouter',goalDone:'Objectif atteint 🎉',
+ settingsTitle:'Paramètres & Personnalisation',settingsSub:'Thèmes, langue, sauvegarde, archives et données',
+ language:'🌐 Langue / اللغة',theme:'🎨 Couleurs / الألوان',darkMode:'🌙 Mode sombre',on:'Activé',off:'Désactivé',
+ saveSection:'💾 Sauvegarde',saveArchive:'Sauvegarder ce mois',exportJson:'Exporter sauvegarde JSON',importJson:'Importer sauvegarde JSON',
+ newMonth:'🔄 Nouveau mois',newMonthDesc:'Archive le mois en cours, puis vide les dépenses suivies et remet les factures à « à payer ». Le budget et les objectifs sont conservés.',newMonthConfirm:'Commencer un nouveau mois',
+ archivesTitle:'📚 Budgets archivés',noArchives:'Aucun budget mensuel archivé pour le moment.',load:'Charger',del:'Supprimer',
+ dangerTitle:'🗑️ Suppression / réinitialisation',dangerLogs:'1. Supprimer toutes les dépenses suivies',dangerReset:'2. Restaurer les noms par défaut et vider les montants',dangerAll:'3. Tout supprimer définitivement',
+ archiveTitle:'Sauvegarder ce mois',archiveDesc:'Saisissez un libellé pour archiver une copie complète du budget et des dépenses suivies :',archiveLabel:'Nom du mois / Archive',archiveConfirm:'💾 Sauvegarder',
+ cancel:'Annuler',confirmTitle:'Confirmer la suppression',confirmYes:'Oui, confirmer',
+ confirmLogs:'Supprimer toutes les dépenses enregistrées dans le suivi ?',confirmReset:'Restaurer les noms par défaut et vider tous les montants (revenu et postes) ? Les dépenses suivies sont conservées.',
+ confirmAll:'Attention : budget, dépenses suivies et archives seront définitivement supprimés !',confirmLoad:'Charger cette archive remplacera le budget actuel. Continuer ?',confirmDelArchive:'Supprimer cette archive ?',
+ pinTitle:'🔒 Code de verrouillage',pinHintOn:'Code actif : demandé à l’ouverture de l’application.',pinHintOff:'Facultatif : code de 4 à 8 chiffres pour verrouiller l’application sur cet appareil.',
+ pinSet:'Activer le code',pinChange:'Changer le code',pinRemove:'Supprimer le code',pinEnter:'Saisissez votre code',pinCreate:'Choisissez un code (4 à 8 chiffres)',pinConfirm:'Confirmez le code',
+ pinUnlock:'Ouvrir',pinSaveBtn:'Enregistrer le code',pinWrong:'Code incorrect',pinMismatch:'Les deux codes sont différents',pinShort:'Le code doit contenir 4 à 8 chiffres',
+ pinNote:'Verrou simple, uniquement sur cet appareil. Il ne protège pas le fichier de sauvegarde.',
+ installTitle:'📲 Installer l’application',installDesc:'Ajoutez-la à l’écran d’accueil pour l’utiliser comme une vraie application, même hors ligne.',installBtn:'Installer',
+ installManual:'Dans Chrome : menu ⋮ puis « Installer l’application » ou « Ajouter à l’écran d’accueil ». Sur iPhone (Safari) : bouton Partager puis « Sur l’écran d’accueil ».',
+ helpTitle:'❓ Comment ça marche ?',
+ help1:'Dans l’onglet « Postes », saisissez votre revenu mensuel et ajustez chaque montant.',
+ help2:'À chaque dépense, appuyez sur ＋ et notez-la. La comparaison avec le prévu est dans « Suivi ».',
+ help3:'Dans « Mon plan », ajoutez vos factures et vos objectifs. Cochez ✓ quand une facture est payée.',
+ help4:'En fin de mois, appuyez sur « Nouveau mois » pour archiver le mois.',
+ help5:'Exportez une sauvegarde depuis les réglages toutes les 2 semaines.',
+ welcomeTitle:'Bienvenue 👋',welcomeDesc:'Trois étapes suffisent pour commencer :',welcomeStart:'Commencer'
+}};
+
+/* ---------- Icons (inline SVG, no emoji in navigation) ---------- */
+function svgI(p){return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'}
+var ICONS={
+ summary:svgI('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
+ items:svgI('<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>'),
+ tracker:svgI('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M8 15h3"/>'),
+ plan:svgI('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>'),
+ settings:svgI('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+ close:svgI('<path d="M6 6l12 12M18 6L6 18"/>'),
+ logo:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/><path d="M9.5 15.5h5M12 13v5"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
+};
+
+/* ---------- State ---------- */
+var settings={lang:'ar',theme:'navy',dark:false,pin:'',welcomed:false,lastBackup:'',created:'',version:'',prevVersion:''};
+var state=defaultState();
+var archives=[];
+var tab='summary';
+var undoStack=[];
+var lastSaved=null;
+var saveTimer=null, toastTimer=null;
+var started=false;
+var logFilter='all';
+var installEvt=null;
+
+function t(k){var v=I18N[settings.lang][k];return v===undefined?k:v}
+function nm(x){return (x&&typeof x==='object')?(x[settings.lang]||x.ar||x.fr||''):String(x==null?'':x)}
+function fmt(n){
+  n=Math.round((+n||0)*100)/100;
+  try{return n.toLocaleString(settings.lang==='ar'?'en-US':'fr-FR',{maximumFractionDigits:2})}catch(e){return String(n)}
+}
+function money(n){return fmt(n)+' '+t('cur')}
+
+/* ---------- Validation / persistence ---------- */
+// Accepts "20", "12,5", "12.5", Arabic-Indic digits "٢٠" and Arabic decimal mark "٫".
+function num(v){
+  if(typeof v==='string'){
+    v=v.replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632})
+       .replace(/[۰-۹]/g,function(d){return d.charCodeAt(0)-1776})
+       .replace(/[\s ٬]/g,'').replace(/[٫,]/g,'.');
+    var p=v.split('.');if(p.length>2)v=p[0]+'.'+p.slice(1).join('');
+  }
+  v=parseFloat(v);return isFinite(v)&&v>=0?v:0;
+}
+function cleanStr(s,max){return String(s==null?'':s).slice(0,max||80)}
+function cleanName(n){
+  if(n&&typeof n==='object'){return {ar:cleanStr(n.ar),fr:cleanStr(n.fr)}}
+  return cleanStr(n);
+}
+function sanitizeState(s){
+  if(!s||typeof s!=='object'||!Array.isArray(s.categories))return null;
+  var out={income:num(s.income),logs:[],categories:[],goals:[],bills:[]};
+  s.categories.forEach(function(c){
+    if(!c||typeof c!=='object'||!Array.isArray(c.items))return;
+    var cat={id:cleanStr(c.id,40)||uid('c'),icon:cleanStr(c.icon,4)||'📦',
+      color:/^#[0-9a-f]{6}$/i.test(c.color||'')?c.color:'#64748b',name:cleanName(c.name),items:[]};
+    c.items.forEach(function(i){
+      if(!i||typeof i!=='object')return;
+      var it={id:cleanStr(i.id,40)||uid('i'),name:cleanName(i.name),amount:num(i.amount)};
+      if(i.custom)it.custom=true;
+      cat.items.push(it);
+    });
+    out.categories.push(cat);
+  });
+  if(!out.categories.length)return null;
+  var ids={};out.categories.forEach(function(c){ids[c.id]=1});
+  (Array.isArray(s.logs)?s.logs:[]).forEach(function(l){
+    if(!l||typeof l!=='object'||!ids[l.catId])return;
+    var d=new Date(l.date);
+    var cobj=out.categories.filter(function(c){return c.id===l.catId})[0];
+    var iid=cleanStr(l.itemId,40);
+    if(!cobj.items.some(function(i){return i.id===iid}))iid='';
+    out.logs.push({id:cleanStr(l.id,40)||uid('l'),catId:l.catId,itemId:iid,amount:num(l.amount),note:cleanStr(l.note,120),date:isNaN(d)?new Date().toISOString():d.toISOString()});
+  });
+  var logIds={};out.logs.forEach(function(l){logIds[l.id]=1});
+  var goals=Array.isArray(s.goals)?s.goals:defaultState().goals;
+  goals.forEach(function(g){
+    if(!g||typeof g!=='object')return;
+    out.goals.push({id:cleanStr(g.id,40)||uid('g'),name:cleanName(g.name),target:num(g.target),saved:num(g.saved)});
+  });
+  var bills=Array.isArray(s.bills)?s.bills:defaultState().bills;
+  bills.forEach(function(b){
+    if(!b||typeof b!=='object')return;
+    var day=Math.round(num(b.day))||1;
+    out.bills.push({id:cleanStr(b.id,40)||uid('b'),name:cleanName(b.name),amount:num(b.amount),day:Math.min(31,Math.max(1,day)),
+      catId:ids[b.catId]?b.catId:'',paid:!!b.paid,logId:logIds[b.logId]?b.logId:''});
+  });
+  return out;
+}
+function sanitizeArchives(a){
+  var out=[];
+  (Array.isArray(a)?a:[]).forEach(function(x){
+    var st=x&&sanitizeState(x.state);
+    if(!st)return;
+    var d=new Date(x.savedAt);
+    out.push({id:cleanStr(x.id,40)||uid('a'),label:cleanStr(x.label,60)||'—',savedAt:isNaN(d)?new Date().toISOString():d.toISOString(),state:st});
+  });
+  return out;
+}
+function load(){
+  try{var s=JSON.parse(safeGet(LS_SET)||'null');if(s&&typeof s==='object'){
+    if(s.lang==='ar'||s.lang==='fr')settings.lang=s.lang;
+    if(THEMES.some(function(x){return x.id===s.theme}))settings.theme=s.theme;
+    settings.dark=!!s.dark;settings.pin=typeof s.pin==='string'?s.pin:'';settings.welcomed=!!s.welcomed;
+    settings.lastBackup=typeof s.lastBackup==='string'?s.lastBackup:'';
+    settings.created=typeof s.created==='string'?s.created:'';
+    settings.prevVersion=typeof s.version==='string'?s.version:'';
+  }}catch(e){}
+  try{var d=sanitizeState(JSON.parse(safeGet(LS_DATA)||'null'));if(d)state=d}catch(e){}
+  try{archives=sanitizeArchives(JSON.parse(safeGet(LS_ARCH)||'[]'))}catch(e){archives=[]}
+  if(!settings.created)settings.created=new Date().toISOString();
+  settings.version=APP_VERSION;
+}
+function persist(){
+  var ok=safeSet(LS_DATA,JSON.stringify(state))&&safeSet(LS_ARCH,JSON.stringify(archives));
+  safeSet(LS_SET,JSON.stringify(settings));
+  scheduleRemote();
+  return ok;
+}
+function saveState(show){
+  var ok=persist();
+  if(ok){lastSaved=new Date();updateSavedBadge()}
+  if(show)toast(ok?t('toastSaved'):t('toastStorage'),!ok);
+  else if(!ok)toast(t('toastStorage'),true);
+}
+function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(function(){saveState(false)},350)}
+
+/* ---------- Calculations ---------- */
+function catTotal(c){return c.items.reduce(function(s,i){return s+i.amount},0)}
+function calc(){
+  var cats=state.categories.map(function(c){return {c:c,total:catTotal(c)}});
+  var expenses=cats.reduce(function(s,x){return s+x.total},0);
+  var surplus=state.income-expenses;
+  var now=new Date();
+  var days=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+  return {cats:cats,expenses:expenses,surplus:surplus,days:days,
+    savingsRate:state.income>0?Math.max(0,Math.min(100,surplus/state.income*100)):0,
+    expenseRatio:state.income>0?Math.min(999,expenses/state.income*100):(expenses>0?999:0)};
+}
+function actualFor(catId){return state.logs.reduce(function(s,l){return l.catId===catId?s+l.amount:s},0)}
+function totalActual(){return state.logs.reduce(function(s,l){return s+l.amount},0)}
+function actualForItem(id){return state.logs.reduce(function(s,l){return l.itemId===id?s+l.amount:s},0)}
+function todaySpent(){
+  var n=new Date(),y=n.getFullYear(),m=n.getMonth(),d=n.getDate();
+  return state.logs.reduce(function(s,l){
+    var x=new Date(l.date);
+    return (x.getFullYear()===y&&x.getMonth()===m&&x.getDate()===d)?s+l.amount:s;
+  },0);
+}
+function itemSub(i){
+  var act=actualForItem(i.id),rem=i.amount-act;
+  return t('itemSpent')+' '+money(act)+' · '+(rem<0?t('overBy')+' '+money(-rem):t('remaining')+' '+money(rem));
+}
+function itemRemaining(itemId){
+  for(var a=0;a<state.categories.length;a++){
+    var it=state.categories[a].items.filter(function(i){return i.id===itemId})[0];
+    if(it)return {item:it,rem:it.amount-actualForItem(it.id)};
+  }
+  return null;
+}
+function todayInfo(){var n=new Date();return {d:n.getDate(),dim:new Date(n.getFullYear(),n.getMonth()+1,0).getDate()}}
+function fmtDate(iso){
+  try{return new Date(iso).toLocaleDateString(I18N[settings.lang].locale,{day:'numeric',month:'short'})}catch(e){return ''}
+}
+function monthLabel(){
+  try{return new Date().toLocaleDateString(I18N[settings.lang].locale,{month:'long',year:'numeric'})}catch(e){return ''}
+}
+function catById(id){return state.categories.filter(function(c){return c.id===id})[0]}
+
+function alerts(c){
+  var out=[];
+  c.cats.forEach(function(x){
+    var a=actualFor(x.c.id);
+    if(a>x.total&&a>0)out.push({k:'over',n:nm(x.c.name),v:a-x.total});
+    else if(x.total>0&&a/x.total>=0.9)out.push({k:'near',n:nm(x.c.name),p:Math.round(a/x.total*100)});
+  });
+  return out;
+}
+function tips(c){
+  var out=[];
+  if(!state.income&&!c.expenses)return [t('startHint')];
+  if(c.surplus<0)out.push(t('tipDeficit')(money(-c.surplus)));
+  else if(state.income>0&&c.savingsRate<10)out.push(t('tipSave'));
+  var sorted=c.cats.filter(function(x){return x.c.id!=='savings'}).sort(function(a,b){return b.total-a.total});
+  var big=sorted[0];
+  if(big&&c.expenses>0&&big.total/c.expenses>0.4)out.push(t('tipBig')(nm(big.c.name),Math.round(big.total/c.expenses*100)));
+  if(!out.length)out.push(t('tipGood'));
+  return out.slice(0,2);
+}
+function billStatus(b){
+  if(b.paid)return {k:'paid'};
+  var td=todayInfo(),due=Math.min(b.day,td.dim),diff=due-td.d;
+  if(diff<0)return {k:'late',n:-diff};
+  if(diff===0)return {k:'today'};
+  return {k:'soon',n:diff};
+}
+function billText(b){
+  var s=billStatus(b);
+  if(s.k==='paid')return t('paid');
+  if(s.k==='late')return t('overdue')(s.n);
+  if(s.k==='today')return t('dueToday');
+  return t('dueIn')(s.n);
+}
+function billCls(b){
+  var s=billStatus(b);
+  return s.k==='paid'?'ok':s.k==='late'?'bad':(s.k==='today'||s.n<=3)?'warnt':'muted';
+}
+function hasStaleLogs(){
+  var n=new Date();
+  return state.logs.some(function(l){var x=new Date(l.date);return x.getFullYear()!==n.getFullYear()||x.getMonth()!==n.getMonth()});
+}
+function needBackup(){
+  var now=Date.now();
+  if(settings.lastBackup){var r=new Date(settings.lastBackup).getTime();return isFinite(r)&&now-r>14*864e5}
+  var cr=new Date(settings.created).getTime();
+  return isFinite(cr)&&now-cr>3*864e5;
+}
+function isStandalone(){
+  try{return (typeof window.matchMedia==='function'&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}catch(e){return false}
+}
+
+/* ---------- Rendering ---------- */
+function applyLook(){
+  var L=I18N[settings.lang];
+  document.documentElement.lang=settings.lang;
+  document.documentElement.dir=L.dir;
+  var th=THEMES.filter(function(x){return x.id===settings.theme})[0]||THEMES[0];
+  var r=document.documentElement.style;
+  r.setProperty('--accent',th.a);r.setProperty('--accent2',th.b);
+  if(settings.dark)document.documentElement.setAttribute('data-dark','1');else document.documentElement.removeAttribute('data-dark');
+  var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',th.a);
+  document.title=settings.lang==='ar'?'ميزانية الأسرة':'Budget Familial';
+}
+function updateSavedBadge(){
+  var b=$('#savedBadge');if(!b)return;
+  var txt;
+  if(!lastSaved)txt=t('savedPrefix')+' '+t('savedNow');
+  else{
+    var diff=(Date.now()-lastSaved.getTime())/1000;
+    txt=t('savedPrefix')+' '+(diff<20?t('savedNow'):lastSaved.toLocaleTimeString(I18N[settings.lang].locale,{hour:'2-digit',minute:'2-digit'}));
+  }
+  b.textContent=txt;
+}
+function renderHeader(){
+  $('#hdr').innerHTML=
+   '<div class="top-row"><div class="brand"><span class="logo">'+ICONS.logo+'</span><div><h1>'+esc(t('appTitle'))+'</h1><div class="sub">'+esc(monthLabel())+'</div></div></div>'+
+   '<button class="icon-btn" data-act="tab" data-tab="settings" aria-label="'+esc(t('tabSettings'))+'">'+ICONS.settings+'</button></div>'+
+   '<div class="top-actions"><button class="chip" data-act="save">💾 <span>'+esc(t('save'))+'</span></button>'+
+   '<button class="chip" data-act="archive-open">📁 <span>'+esc(t('archiveMonth'))+'</span></button>'+
+   '<span class="saved num" id="savedBadge"></span></div>';
+  updateSavedBadge();
+  var f=$('#fab');if(f){f.setAttribute('aria-label',t('fab'));f.innerHTML=ICONS.plus}
+}
+function renderNav(){
+  var tabs=[['summary','tabSummary'],['items','tabItems'],['tracker','tabTracker'],['plan','tabPlan'],['settings','tabSettings']];
+  $('#nav').innerHTML=tabs.map(function(x){
+    return '<button data-act="tab" data-tab="'+x[0]+'" class="'+(tab===x[0]?'on':'')+'"'+(tab===x[0]?' aria-current="page"':'')+'><span class="ni">'+ICONS[x[0]]+'</span><span>'+esc(t(x[1]))+'</span></button>';
+  }).join('');
+}
+function showTab(name){
+  tab=name;
+  ['summary','items','tracker','plan','settings'].forEach(function(n){$('#tab-'+n).hidden=(n!==name)});
+  if(name==='summary')renderSummary();
+  if(name==='items')renderItems();
+  if(name==='tracker'){renderTrackerForm();renderTracker()}
+  if(name==='plan')renderPlan();
+  if(name==='settings')renderSettings();
+  renderNav();
+  window.scrollTo(0,0);
+}
+
+function donutSvg(c){
+  var R=70,C=2*Math.PI*R,off=0,segs='';
+  c.cats.forEach(function(x){
+    if(c.expenses<=0||x.total<=0)return;
+    var len=C*x.total/c.expenses;
+    segs+='<circle cx="100" cy="100" r="'+R+'" fill="none" stroke="'+x.c.color+'" stroke-width="26" stroke-dasharray="'+len.toFixed(2)+' '+(C-len).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 100 100)"/>';
+    off+=len;
+  });
+  return '<svg viewBox="0 0 200 200" role="img" aria-label="'+esc(t('chartTitle'))+'">'+
+    '<circle cx="100" cy="100" r="'+R+'" fill="none" stroke="var(--line)" stroke-width="26"/>'+segs+
+    '<text x="100" y="96" text-anchor="middle" font-size="10.5" fill="var(--muted)" font-weight="700">'+esc(t('expenses'))+'</text>'+
+    '<text x="100" y="116" text-anchor="middle" font-size="16" fill="var(--fg)" font-weight="900">'+esc(fmt(c.expenses))+'</text></svg>';
+}
+function historyHtml(){
+  var list=archives.slice().sort(function(a,b){return new Date(a.savedAt)-new Date(b.savedAt)}).slice(-6);
+  if(!list.length)return '<div class="empty">'+esc(t('historyEmpty'))+'</div>';
+  var data=list.map(function(a){
+    var pl=0;a.state.categories.forEach(function(k){pl+=catTotal(k)});
+    var ac=a.state.logs.reduce(function(s,l){return s+l.amount},0);
+    return {label:a.label,pl:pl,ac:ac,inc:a.state.income};
+  });
+  var max=Math.max.apply(null,data.map(function(d){return Math.max(d.pl,d.ac,d.inc)}).concat([1]));
+  var W=300,padL=34,padR=6,base=118,ph=96;
+  var gw=(W-padL-padR)/data.length,bw=Math.min(20,gw*0.3);
+  var svg='<svg viewBox="0 0 '+W+' 146" role="img" aria-label="'+esc(t('historyTitle'))+'">'+
+    '<line x1="'+padL+'" y1="'+base+'" x2="'+(W-padR)+'" y2="'+base+'" stroke="var(--line)"/>'+
+    '<line x1="'+padL+'" y1="'+(base-ph)+'" x2="'+(W-padR)+'" y2="'+(base-ph)+'" stroke="var(--line)" stroke-dasharray="3 3"/>'+
+    '<text x="'+(padL-4)+'" y="'+(base-ph+3)+'" text-anchor="end" font-size="8" fill="var(--muted)">'+esc(fmt(max))+'</text>'+
+    '<text x="'+(padL-4)+'" y="'+(base+3)+'" text-anchor="end" font-size="8" fill="var(--muted)">0</text>';
+  data.forEach(function(d,i){
+    var cx=padL+gw*i+gw/2;
+    var hp=d.pl/max*ph,ha=d.ac/max*ph,hi=d.inc/max*ph;
+    svg+='<rect x="'+(cx-bw-1)+'" y="'+(base-hp)+'" width="'+bw+'" height="'+hp+'" rx="3" fill="var(--accent2)"/>'+
+         '<rect x="'+(cx+1)+'" y="'+(base-ha)+'" width="'+bw+'" height="'+ha+'" rx="3" fill="var(--warn)"/>'+
+         '<line x1="'+(cx-bw-4)+'" y1="'+(base-hi)+'" x2="'+(cx+bw+4)+'" y2="'+(base-hi)+'" stroke="var(--good)" stroke-width="1.6" stroke-dasharray="3 2"/>'+
+         '<text x="'+cx+'" y="'+(base+13)+'" text-anchor="middle" font-size="8.5" fill="var(--muted)">'+esc(d.label.length>9?d.label.slice(0,8)+'…':d.label)+'</text>';
+  });
+  svg+='</svg>';
+  return '<div class="hist">'+svg+'</div><div class="hleg"><span><i style="background:var(--accent2)"></i>'+esc(t('planned'))+'</span><span><i style="background:var(--warn)"></i>'+esc(t('actual'))+'</span><span><i style="background:var(--good)"></i>'+esc(t('income'))+'</span></div>';
+}
+function renderSummary(){
+  var c=calc(),td=todayInfo();
+  var health;
+  if(!state.income&&!c.expenses)health=t('startHint');else if(c.surplus<0)health=t('healthDeficit');else if(c.surplus<300)health=t('healthTight');else health=t('healthGood');
+  var legend=c.cats.filter(function(x){return x.total>0}).map(function(x){
+    var p=c.expenses>0?Math.round(x.total/c.expenses*100):0;
+    return '<div class="leg"><span class="dot" style="background:'+x.c.color+'"></span><span class="n">'+esc(x.c.icon+' '+nm(x.c.name))+'</span><b class="num">'+esc(money(x.total))+'</b><span class="p num">'+p+'%</span></div>';
+  }).join('');
+  var h='';
+  if(!storageOK&&!dbReady){
+    h+='<div class="card note badc"><h2>'+esc(t('noStorageTitle'))+'</h2><div class="small">'+esc(t('noStorageDesc'))+'</div></div>';
+  }
+  h+='<div class="card hero"><div class="small" style="opacity:.85;font-weight:800">'+esc(t('surplusTitle'))+'</div>'+
+    '<div class="big num">'+(c.surplus<0?'−':'')+esc(money(Math.abs(c.surplus)))+'</div>'+
+    '<span class="pill">'+esc(health)+'</span>'+
+    '<div class="meter"><div class="row"><span>'+esc(t('savingsRate'))+'</span><b class="num">'+Math.round(c.savingsRate)+'%</b></div><div class="bar"><i style="width:'+c.savingsRate+'%"></i></div></div>'+
+    '<div class="meter"><div class="row"><span>'+esc(t('expenseRatio'))+'</span><b class="num">'+Math.round(c.expenseRatio)+'%</b></div><div class="bar"><i style="width:'+Math.min(100,c.expenseRatio)+'%"></i></div></div></div>';
+  if(needBackup()){
+    h+='<div class="card note warnc"><h2>'+esc(t('backupTitle'))+'</h2><div class="small">'+esc(t('backupDesc'))+'</div><button class="btn warn" data-act="export">'+esc(t('backupBtn'))+'</button></div>';
+  }
+  if(hasStaleLogs()){
+    h+='<div class="card note warnc"><h2>'+esc(t('staleTitle'))+'</h2><div class="small">'+esc(t('staleDesc'))+'</div><button class="btn warn" data-act="newmonth-open">'+esc(t('newMonth'))+'</button></div>';
+  }
+  var left=c.expenses-totalActual(),daysLeft=td.dim-td.d+1;
+  h+='<div class="card note"><div class="small muted" style="font-weight:800">'+esc(t('leftTitle'))+'</div>'+
+    '<div class="big2 num '+(left<0?'bad':'')+'">'+(left<0?'−':'')+esc(money(Math.abs(left)))+'</div>'+
+    '<div class="small muted">'+esc(left<0?t('leftNeg'):t('leftPerDay')(money(left/daysLeft),daysLeft))+'</div></div>';
+  var al=alerts(c);
+  if(al.length){
+    h+='<div class="card note badc"><h2>'+esc(t('alertsTitle'))+'</h2>'+al.map(function(a){
+      return '<div class="al '+a.k+'"><span>'+(a.k==='over'?'🔴':'🟠')+'</span><span>'+esc(a.k==='over'?t('alertOver')(a.n,money(a.v)):t('alertNear')(a.n,a.p))+'</span></div>';
+    }).join('')+'</div>';
+  }
+  var up=state.bills.filter(function(b){return !b.paid}).sort(function(a,b){return a.day-b.day}).slice(0,3);
+  h+='<div class="card note"><div class="row"><h2>'+esc(t('upcomingTitle'))+'</h2><button class="small" style="color:var(--accent2);font-weight:800" data-act="tab" data-tab="plan">'+esc(t('seeAll'))+'</button></div>'+
+    (up.length?up.map(function(b){
+      return '<div class="row"><span style="font-weight:800;min-width:0;overflow-wrap:anywhere">'+esc(nm(b.name))+'</span><span class="small num '+billCls(b)+'" style="font-weight:800;text-align:end">'+esc(billText(b))+' · '+esc(money(b.amount))+'</span></div>';
+    }).join(''):'<div class="small muted">'+esc(t('noUpcoming'))+'</div>')+'</div>';
+  h+='<div class="grid3">'+
+    '<div class="kpi"><div class="l">'+esc(t('income'))+'</div><div class="v num">'+esc(money(state.income))+'</div></div>'+
+    '<div class="kpi"><div class="l">'+esc(t('expenses'))+'</div><div class="v num">'+esc(money(c.expenses))+'</div></div>'+
+    '<div class="kpi"><div class="l">'+esc(t('dailyAvg'))+'</div><div class="v num">'+esc(fmt(c.expenses/c.days))+' <span class="small muted">'+esc(t('cur')+t('perDay'))+'</span></div></div></div>';
+  h+='<div class="card"><div class="row"><h2>'+esc(t('chartTitle'))+'</h2><button class="small" style="color:var(--accent2);font-weight:800" data-act="tab" data-tab="items">'+esc(t('editItems'))+'</button></div>'+
+    '<div class="donut">'+donutSvg(c)+'</div><div class="legend">'+legend+'</div>'+
+    '<div class="btns" style="margin-top:14px"><button class="btn primary" data-act="save">💾 '+esc(t('save'))+'</button><button class="btn" data-act="archive-open">📁 '+esc(t('archiveMonth'))+'</button></div>'+
+    '<button class="btn block" style="margin-top:8px" data-act="newmonth-open">'+esc(t('newMonth'))+'</button></div>';
+  h+='<div class="card note"><h2>'+esc(t('tipsTitle'))+'</h2>'+tips(c).map(function(x){return '<div class="tip"><span>💡</span><span>'+esc(x)+'</span></div>'}).join('')+'</div>';
+  h+='<div class="card"><h2>'+esc(t('historyTitle'))+'</h2>'+historyHtml()+'</div>';
+  $('#tab-summary').innerHTML=h;
+}
+
+function hasMissingDefaults(){
+  return DEFAULT_STATE.categories.some(function(dc){
+    var cc=catById(dc.id);
+    if(!cc)return false;
+    return dc.items.some(function(di){return !cc.items.some(function(i){return i.id===di.id})});
+  });
+}
+function renderItems(){
+  var h='<div class="card"><label class="f" for="incomeInput">'+esc(t('netIncome'))+'</label>'+
+    '<div class="row"><input id="incomeInput" type="text" inputmode="decimal" autocomplete="off" value="'+esc(state.income||'')+'" placeholder="0" data-income><b>'+esc(t('cur'))+'</b></div></div>';
+  state.categories.forEach(function(c){
+    h+='<div class="card"><div class="cat-head"><div class="cat-ico" style="background:'+c.color+'22">'+esc(c.icon)+'</div>'+
+      '<div class="t">'+esc(nm(c.name))+'</div><div class="cat-total num" data-cattotal="'+esc(c.id)+'">'+esc(money(catTotal(c)))+'</div></div>';
+    c.items.forEach(function(i){
+      h+='<div class="item"><div class="nm">'+esc(nm(i.name))+(i.custom?'<span class="badge">'+esc(t('newBadge'))+'</span>':'')+'<div class="isub num'+(i.amount-actualForItem(i.id)<0?' over':'')+'" data-isub="'+esc(i.id)+'">'+esc(itemSub(i))+'</div></div>'+
+        '<input type="text" inputmode="decimal" autocomplete="off" value="'+esc(i.amount||'')+'" placeholder="0" data-amount data-cat="'+esc(c.id)+'" data-item="'+esc(i.id)+'" aria-label="'+esc(nm(i.name))+'">'+
+        '<button class="x" data-act="remove-item" data-cat="'+esc(c.id)+'" data-item="'+esc(i.id)+'" aria-label="'+esc(t('remove'))+'">✕</button></div>';
+    });
+    h+='<form class="add-form" data-form="additem" data-cat="'+esc(c.id)+'"><input type="text" maxlength="60" placeholder="'+esc(t('addItemPh'))+'" aria-label="'+esc(t('addItemPh'))+'"><button class="btn" type="submit">'+esc(t('addItem'))+'</button></form></div>';
+  });
+  h+='<div class="card"><div class="row" style="gap:12px"><div><div style="font-weight:900;font-size:12.5px">'+esc(t('stripTitle'))+'</div><div class="small muted">'+esc(t('stripSub'))+'</div></div>'+
+    '<button class="btn primary" style="flex:none" data-act="save">'+esc(t('saveNow'))+'</button></div>'+
+    (hasMissingDefaults()?'<button class="btn warn block" style="margin-top:10px" data-act="restore-defaults">'+esc(t('restoreDefaults'))+'</button>':'')+'</div>';
+  $('#tab-items').innerHTML=h;
+}
+
+function catOptions(selected,withNone){
+  return (withNone?'<option value="">'+esc(t('noCategory'))+'</option>':'')+state.categories.map(function(c){
+    return '<option value="'+esc(c.id)+'"'+(c.id===selected?' selected':'')+'>'+esc(c.icon+' '+nm(c.name))+'</option>';
+  }).join('');
+}
+function itemOptions(selected){
+  return '<option value="">— '+esc(t('chooseItem'))+' —</option>'+state.categories.map(function(c){
+    return '<optgroup label="'+esc(c.icon+' '+nm(c.name))+'">'+c.items.map(function(i){
+      var v=c.id+'|'+i.id,rem=i.amount-actualForItem(i.id);
+      return '<option value="'+esc(v)+'"'+(v===selected?' selected':'')+'>'+esc(nm(i.name)+' — '+t('remaining')+' '+money(rem))+'</option>';
+    }).join('')+'<option value="'+esc(c.id+'|')+'"'+((c.id+'|')===selected?' selected':'')+'>'+esc(nm(c.name)+' ('+t('noItem')+')')+'</option></optgroup>';
+  }).join('');
+}
+function renderTrackerForm(){
+  $('#trkForm').innerHTML='<div class="row"><h2>'+esc(t('logHeading'))+'</h2><span class="small num muted">'+esc(t('todaySpent'))+': <b>'+esc(money(todaySpent()))+'</b></span></div>'+
+   '<form data-form="expense" class="stack">'+
+   '<div><label class="f" for="expCat">'+esc(t('itemLbl'))+'</label><select id="expCat">'+itemOptions('')+'</select></div>'+
+   '<input id="expAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="'+esc(t('amountPh'))+'" aria-label="'+esc(t('amountPh'))+'">'+
+   '<div class="add-form" style="margin-top:0"><input id="expNote" type="text" maxlength="120" placeholder="'+esc(t('notePh'))+'" aria-label="'+esc(t('notePh'))+'"><button class="btn primary" type="submit" style="flex:none">'+esc(t('addExpense'))+'</button></div></form>';
+}
+function logItemName(l,k){
+  var it=k&&l.itemId?k.items.filter(function(i){return i.id===l.itemId})[0]:null;
+  return it?nm(it.name):(k?nm(k.name):'');
+}
+function renderTracker(){
+  var c=calc();
+  var rows=c.cats.map(function(x){
+    var act=actualFor(x.c.id),pl=x.total,rem=pl-act;
+    var pct=pl>0?Math.min(100,act/pl*100):(act>0?100:0);
+    return '<div class="plan-row"><div class="row"><b>'+esc(x.c.icon+' '+nm(x.c.name))+'</b><span class="small num '+(rem<0?'over':'muted')+'">'+(rem<0?esc(t('overBy'))+' '+esc(money(-rem)):esc(t('remaining'))+' '+esc(money(rem)))+'</span></div>'+
+      '<div class="bar" style="margin-top:6px"><i style="width:'+pct+'%;background:'+(rem<0?'var(--bad)':x.c.color)+'"></i></div>'+
+      '<div class="nums num"><span>'+esc(t('planned'))+' '+esc(money(pl))+'</span><span>'+esc(t('actual'))+' '+esc(money(act))+'</span></div>'+
+      x.c.items.map(function(i){
+        var ia=actualForItem(i.id),ir=i.amount-ia,ip=i.amount>0?Math.min(100,ia/i.amount*100):(ia>0?100:0);
+        return '<div class="irow"><div class="row"><span>'+esc(nm(i.name))+'</span><span class="num '+(ir<0?'over':'')+'">'+esc(ir<0?t('overBy')+' '+money(-ir):money(ir))+'</span></div>'+
+          '<div class="bar thin"><i style="width:'+ip+'%;background:'+(ir<0?'var(--bad)':x.c.color)+'"></i></div></div>';
+      }).join('')+'</div>';
+  }).join('');
+  var totPl=c.expenses,totAct=totalActual();
+  $('#trkPlan').innerHTML='<div class="row"><h2>'+esc(t('planVsActual'))+'</h2></div>'+
+    '<div class="grid3" style="margin-bottom:6px"><div class="kpi"><div class="l">'+esc(t('planned'))+'</div><div class="v num">'+esc(money(totPl))+'</div></div>'+
+    '<div class="kpi"><div class="l">'+esc(t('actual'))+'</div><div class="v num">'+esc(money(totAct))+'</div></div>'+
+    '<div class="kpi"><div class="l">'+esc(t('remaining'))+'</div><div class="v num" style="color:'+(totPl-totAct<0?'var(--bad)':'var(--good)')+'">'+esc(money(totPl-totAct))+'</div></div></div>'+rows;
+  var byId={};state.categories.forEach(function(k){byId[k.id]=k});
+  if(logFilter!=='all'&&!byId[logFilter])logFilter='all';
+  var logs=state.logs.filter(function(l){return logFilter==='all'||l.catId===logFilter})
+    .sort(function(a,b){return new Date(b.date)-new Date(a.date)});
+  var filterSel='<select id="logFilter" aria-label="'+esc(t('categoryLbl'))+'" style="margin-bottom:6px"><option value="all">'+esc(t('filterAll'))+'</option>'+catOptions(logFilter,false)+'</select>';
+  $('#trkLogs').innerHTML='<div class="row"><h2>'+esc(t('loggedTitle'))+'</h2>'+(state.logs.length?'<button class="small" style="color:var(--bad);font-weight:800" data-act="danger" data-kind="logs">'+esc(t('clearAll'))+'</button>':'')+'</div>'+
+    (state.logs.length?filterSel:'')+
+    (logs.length?logs.map(function(l){
+      var k=byId[l.catId];
+      return '<div class="log"><div class="cat-ico" style="background:'+(k?k.color:'#64748b')+'22">'+esc(k?k.icon:'📦')+'</div>'+
+        '<div class="tx"><b>'+esc(l.note||logItemName(l,k))+'</b><span class="small muted">'+esc(logItemName(l,k)+' · '+fmtDate(l.date))+'</span></div>'+
+        '<b class="num">'+esc(money(l.amount))+'</b><button class="x" data-act="delete-log" data-id="'+esc(l.id)+'" aria-label="'+esc(t('del'))+'">✕</button></div>';
+    }).join(''):'<div class="empty">'+esc(t('noLogs'))+'</div>');
+  var sel=$('#logFilter');if(sel)sel.value=logFilter;
+}
+
+function renderPlan(){
+  var bills=state.bills.slice().sort(function(a,b){return a.day-b.day});
+  var unpaid=bills.filter(function(b){return !b.paid}).reduce(function(s,b){return s+b.amount},0);
+  var h='<div class="card"><div class="row"><h2>'+esc(t('billsTitle'))+'</h2><span class="small num muted">'+esc(t('unpaidTotal'))+' '+esc(money(unpaid))+'</span></div>'+
+    (bills.length?bills.map(function(b){
+      return '<div class="bill'+(b.paid?' paid':'')+'"><button class="check'+(b.paid?' on':'')+'" data-act="bill-toggle" data-id="'+esc(b.id)+'" aria-pressed="'+(b.paid?'true':'false')+'" aria-label="'+esc(t('paid'))+'">✓</button>'+
+        '<div class="tx"><b>'+esc(nm(b.name))+'</b><span class="small num '+billCls(b)+'">'+esc(billText(b))+' · '+esc(t('dayLbl')(b.day))+'</span></div>'+
+        '<b class="num">'+esc(money(b.amount))+'</b><button class="x" data-act="bill-del" data-id="'+esc(b.id)+'" aria-label="'+esc(t('del'))+'">✕</button></div>';
+    }).join(''):'<div class="empty">'+esc(t('noBills'))+'</div>')+
+    '<div class="small muted" style="margin-top:6px">'+esc(t('billHint'))+'</div>'+
+    '<form class="stack" data-form="addbill" style="margin-top:12px">'+
+      '<input id="billName" type="text" maxlength="60" placeholder="'+esc(t('billName'))+'" aria-label="'+esc(t('billName'))+'">'+
+      '<div class="two"><input id="billAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="'+esc(t('billAmount'))+'" aria-label="'+esc(t('billAmount'))+'">'+
+      '<input id="billDay" type="text" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="'+esc(t('billDay'))+'" aria-label="'+esc(t('billDay'))+'"></div>'+
+      '<select id="billCat" aria-label="'+esc(t('categoryLbl'))+'">'+catOptions('',true)+'</select>'+
+      '<button class="btn" type="submit">'+esc(t('addBill'))+'</button></form></div>';
+  h+='<div class="card"><h2>'+esc(t('goalsTitle'))+'</h2>'+
+    (state.goals.length?state.goals.map(function(g){
+      var pct=g.target>0?Math.min(100,g.saved/g.target*100):0,done=g.target>0&&g.saved>=g.target;
+      return '<div class="goal"><div class="row"><b style="min-width:0;overflow-wrap:anywhere">'+esc(nm(g.name))+'</b><button class="x" data-act="goal-del" data-id="'+esc(g.id)+'" aria-label="'+esc(t('del'))+'">✕</button></div>'+
+        '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
+        '<div class="row small num"><span>'+esc(money(g.saved))+' / '+esc(money(g.target))+'</span><b class="'+(done?'ok':'muted')+'">'+(done?esc(t('goalDone')):Math.round(pct)+'%')+'</b></div>'+
+        '<form class="add-form" data-form="goaladd" data-id="'+esc(g.id)+'"><input type="text" inputmode="decimal" autocomplete="off" placeholder="'+esc(t('goalAmountPh'))+'" aria-label="'+esc(t('goalAmountPh'))+'"><button class="btn" type="submit">'+esc(t('goalAdd'))+'</button></form></div>';
+    }).join(''):'<div class="empty">'+esc(t('noGoals'))+'</div>')+
+    '<form class="stack" data-form="addgoal" style="margin-top:12px">'+
+      '<input id="goalName" type="text" maxlength="60" placeholder="'+esc(t('goalName'))+'" aria-label="'+esc(t('goalName'))+'">'+
+      '<input id="goalTarget" type="text" inputmode="decimal" autocomplete="off" placeholder="'+esc(t('goalTarget'))+'" aria-label="'+esc(t('goalTarget'))+'">'+
+      '<button class="btn" type="submit">'+esc(t('addGoal'))+'</button></form></div>';
+  $('#tab-plan').innerHTML=h;
+}
+
+function changelogHtml(){
+  return CHANGELOG.map(function(c,idx){
+    var items=(c[settings.lang]||c.ar).map(function(x){return '<li>'+esc(x)+'</li>'}).join('');
+    return '<div class="clog"><div class="row"><b class="num" dir="ltr">v'+esc(c.v)+(idx===0?' ✓':'')+'</b><span class="small muted num">'+esc(c.d)+'</span></div>'+
+      '<ul class="clist">'+items+'</ul></div>';
+  }).join('');
+}
+function readErrors(){
+  try{var a=JSON.parse(safeGet(LS_ERR)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}
+}
+function logError(msg,src){
+  try{
+    var a=readErrors();
+    a.push({t:new Date().toISOString(),v:APP_VERSION,m:cleanStr(msg,300),s:cleanStr(src,200)});
+    safeSet(LS_ERR,JSON.stringify(a.slice(-10)));
+  }catch(e){}
+}
+function diagReport(){
+  var lines=['Budget Familial v'+APP_VERSION,new Date().toISOString(),(navigator.userAgent||'')];
+  var errs=readErrors();
+  if(!errs.length)lines.push('(no errors)');
+  errs.forEach(function(x){lines.push('['+x.t+'] v'+x.v+' '+x.m+(x.s?' @ '+x.s:''))});
+  return lines.join('\n');
+}
+function renderSettings(){
+  var sw=THEMES.map(function(x){
+    return '<button class="sw'+(settings.theme===x.id?' on':'')+'" style="background:linear-gradient(135deg,'+x.a+','+x.b+')" data-act="theme" data-theme="'+x.id+'" aria-label="'+x.id+'"></button>';
+  }).join('');
+  var arch=archives.length?archives.slice().sort(function(a,b){return new Date(b.savedAt)-new Date(a.savedAt)}).map(function(a){
+    var c=0;a.state.categories.forEach(function(k){c+=catTotal(k)});
+    return '<div class="arch"><div class="tx"><b>'+esc(a.label)+'</b><span class="small muted num">'+esc(fmtDate(a.savedAt)+' · '+money(a.state.income-c))+'</span></div>'+
+      '<button class="btn" data-act="archive-load" data-id="'+esc(a.id)+'">'+esc(t('load'))+'</button>'+
+      '<button class="btn danger" data-act="archive-del" data-id="'+esc(a.id)+'">'+esc(t('del'))+'</button></div>';
+  }).join(''):'<div class="empty">'+esc(t('noArchives'))+'</div>';
+  var install='';
+  if(!isStandalone()){
+    install='<div class="card"><h2>'+esc(t('installTitle'))+'</h2><div class="small muted">'+esc(t('installDesc'))+'</div>'+
+      (installEvt?'<button class="btn primary block" style="margin-top:10px" data-act="install">'+esc(t('installBtn'))+'</button>':'<div class="small" style="margin-top:8px">'+esc(t('installManual'))+'</div>')+'</div>';
+  }
+  var rows=[['how','rowHow'],['privacy','rowPrivacy'],['terms','rowTerms'],['version','rowVersion']].map(function(r){
+    return '<button class="prow" data-act="page" data-page="'+r[0]+'">'+esc(t(r[1]))+'<span class="chev" aria-hidden="true">'+(settings.lang==='ar'?'‹':'›')+'</span></button>';
+  }).join('');
+  $('#tab-settings').innerHTML=
+   '<div class="card"><h2>'+esc(t('settingsTitle'))+'</h2><div class="small muted">'+esc(t('settingsSub'))+'</div></div>'+
+   install+accountCard()+
+   '<div class="card"><h2>'+esc(t('language'))+'</h2><div class="seg"><button class="btn'+(settings.lang==='ar'?' on':'')+'" data-act="lang" data-lang="ar">العربية</button><button class="btn'+(settings.lang==='fr'?' on':'')+'" data-act="lang" data-lang="fr">Français</button></div></div>'+
+   '<div class="card"><h2>'+esc(t('theme'))+'</h2><div class="swatches">'+sw+'</div>'+
+    '<div class="row" style="margin-top:14px"><b>'+esc(t('darkMode'))+'</b><button class="btn'+(settings.dark?' primary':'')+'" data-act="dark">'+esc(settings.dark?t('on'):t('off'))+'</button></div></div>'+
+   '<div class="card"><h2>'+esc(t('archivesTitle'))+'</h2>'+arch+'</div>'+
+   '<div class="card"><h2>'+esc(t('pinTitle'))+'</h2><div class="small muted">'+esc(settings.pin?t('pinHintOn'):t('pinHintOff'))+'</div>'+
+    '<div class="btns" style="margin-top:10px">'+(settings.pin?'<button class="btn" data-act="pin-change">'+esc(t('pinChange'))+'</button><button class="btn danger" data-act="pin-remove">'+esc(t('pinRemove'))+'</button>':'<button class="btn" data-act="pin-change">'+esc(t('pinSet'))+'</button>')+'</div>'+
+    '<div class="small muted" style="margin-top:8px">'+esc(t('pinNote'))+'</div></div>'+
+   '<div class="card"><h2>'+esc(t('diagTitle'))+'</h2><div class="small muted">'+esc(t('diagDesc'))+'</div>'+
+    '<div class="small" style="margin:8px 0;font-weight:800">'+(readErrors().length?readErrors().length+' ⚠️':esc(t('diagNone')))+'</div>'+
+    '<div class="btns"><button class="btn" data-act="diag-show">'+esc(t('diagShow'))+'</button>'+(readErrors().length?'<button class="btn danger" data-act="diag-clear">'+esc(t('diagClear'))+'</button>':'')+'</div></div>'+
+   '<div class="card"><h2 style="color:var(--bad)">'+esc(t('dangerTitle'))+'</h2><div class="btns col">'+
+    '<button class="btn danger" data-act="danger" data-kind="logs">'+esc(t('dangerLogs'))+'</button>'+
+    '<button class="btn danger" data-act="danger" data-kind="reset">'+esc(t('dangerReset'))+'</button>'+
+    '<button class="btn danger" data-act="danger" data-kind="all">'+esc(t('dangerAll'))+'</button></div></div>'+
+   '<div class="card"><h2>'+esc(t('helpSection'))+'</h2>'+rows+'</div>';
+}
+function renderAll(){
+  applyLook();renderHeader();renderNav();renderSummary();renderItems();renderTrackerForm();renderTracker();renderPlan();renderSettings();
+}
+
+/* ---------- Full pages: how-to, privacy, terms ---------- */
+var PAGES={
+how:{
+ar:{title:'كيف أستعمل التطبيق؟',sections:[
+{h:'الفكرة',p:['التطبيق يُريك أين يذهب دخلك كل شهر. تحدد المبلغ الذي تنوي صرفه في كل بند، ثم تسجّل ما صرفته فعلاً، فيُخصم تلقائياً ويظهر لك ما تبقّى.']},
+{h:'الخطوة 1: أدخل دخلك',li:['افتح تبويب «البنود».','اكتب دخلك الشهري الصافي في الخانة الأولى.','كل الخانات فارغة في البداية، فاملأ ما يهمك فقط.']},
+{h:'الخطوة 2: حدد المبالغ المخططة',li:['كل فئة (السكن، التغذية...) تحتوي على بنود، مثل الكراء أو مشتريات البقالة.','اكتب بجانب كل بند المبلغ الذي تنوي صرفه في الشهر.','لإضافة بند اكتب اسمه ثم اضغط «+ إضافة». ولحذف بند اضغط ✕.']},
+{h:'الخطوة 3: سجّل كل مصروف',li:['اضغط زر ＋ من أي صفحة، أو افتح تبويب «التتبع».','اختر البند الذي صرفت منه. بجانب كل بند ستجد المتبقي منه.','اكتب المبلغ. يمكنك كتابة 12,5 أو 12.5 أو استعمال الأرقام العربية.','اضغط «حفظ العملية». سيُخصم المبلغ من البند تلقائياً.']},
+{h:'قراءة الشاشة الرئيسية',li:['الفائض: الدخل ناقص المصاريف المخططة. إذا كان أحمر فالمصاريف أكبر من الدخل.','المتبقي من الميزانية: ما بقي بعد مصاريفك الفعلية، مع المبلغ المقترح صرفه يومياً حتى آخر الشهر.','التنبيهات: تظهر عندما يبلغ بند 90% من مبلغه المخطط أو يتجاوزه.','الفواتير القادمة: ضع ✓ عند دفع الفاتورة في «خطتي»، فيُسجَّل المبلغ مصروفاً تلقائياً.']},
+{h:'الفواتير والأهداف',li:['في «خطتي» أضف فواتيرك الشهرية مع يوم استحقاقها.','أضف أهداف ادخار، مثل صندوق الطوارئ، وأضف إليها المبالغ كلما ادخرت.']},
+{h:'آخر كل شهر',li:['اضغط «بدء شهر جديد» في الملخص.','يُحفظ الشهر في الأرشيف، وتُفرَّغ المصاريف المسجلة، وتعود الفواتير إلى «غير مدفوعة».','الدخل والبنود والأهداف تبقى كما هي لتعدّلها إن أردت.']},
+{h:'النسخ الاحتياطي',p:['بياناتك محفوظة في حسابك على الإنترنت، وتظهر على كل جهاز تدخل منه بالحساب نفسه. زر التنبيه في الملخص يذكّرك بتحميل نسخة احتياطية من حين لآخر.']},
+{h:'نصائح',li:['سجّل المصروف في يومه، فالتأجيل ينسيك الأرقام.','راجع المتبقي كل أسبوع.','إذا كان الفائض أقل من 300 درهم فكّر في تقليص بند غير ضروري.']}
+]},
+fr:{title:'Comment utiliser l’application ?',sections:[
+{h:'Le principe',p:['L’application vous montre où part votre revenu chaque mois. Vous prévoyez un montant par poste, puis vous notez chaque dépense réelle : elle est déduite automatiquement et vous voyez ce qui reste.']},
+{h:'Étape 1 : saisissez votre revenu',li:['Ouvrez l’onglet « Postes ».','Saisissez votre revenu mensuel net dans la première case.','Toutes les cases sont vides au départ : remplissez seulement celles qui vous concernent.']},
+{h:'Étape 2 : prévoyez les montants',li:['Chaque catégorie (Logement, Alimentation...) contient des postes, comme le loyer ou les courses.','Saisissez à côté de chaque poste le montant que vous comptez dépenser dans le mois.','Pour ajouter un poste, tapez son nom puis « + Ajouter ». Pour le retirer, appuyez sur ✕.']},
+{h:'Étape 3 : notez chaque dépense',li:['Appuyez sur le bouton ＋ depuis n’importe quelle page, ou ouvrez l’onglet « Suivi ».','Choisissez le poste concerné : à côté de chacun, vous voyez ce qui reste.','Saisissez le montant. Vous pouvez écrire 12,5 ou 12.5, ou utiliser des chiffres arabes.','Appuyez sur « Enregistrer ». Le montant est déduit du poste automatiquement.']},
+{h:'Lire l’écran d’accueil',li:['Excédent : revenu moins les dépenses prévues. S’il est rouge, les dépenses dépassent le revenu.','Reste du budget : ce qu’il reste après vos dépenses réelles, avec le montant conseillé par jour jusqu’à la fin du mois.','Alertes : apparaissent quand un poste atteint 90 % de son montant prévu ou le dépasse.','Prochaines factures : cochez ✓ quand une facture est payée dans « Mon plan ». Le montant est alors noté comme dépense.']},
+{h:'Factures et objectifs',li:['Dans « Mon plan », ajoutez vos factures avec leur jour d’échéance.','Ajoutez des objectifs d’épargne, comme un fonds d’urgence, puis ajoutez-y des montants au fil de vos économies.']},
+{h:'Fin de mois',li:['Appuyez sur « Nouveau mois » dans le résumé.','Le mois est archivé, les dépenses suivies sont vidées et les factures repassent à « à payer ».','Le revenu, les postes et les objectifs restent en place : modifiez-les si nécessaire.']},
+{h:'Sauvegarde',p:['Vos données sont enregistrées dans votre compte en ligne et apparaissent sur chaque appareil où vous vous connectez. Le rappel du résumé vous invite à télécharger une copie de sauvegarde de temps en temps.']},
+{h:'Conseils',li:['Notez chaque dépense le jour même.','Vérifiez le reste disponible chaque semaine.','Si l’excédent est inférieur à 300 DH, réduisez un poste non essentiel.']}
+]}
+},
+privacy:{
+ar:{title:'سياسة الخصوصية',sections:[
+{h:'ما الذي نجمعه؟',p:['لا نجمع أي معلومات شخصية. لا يوجد حساب ولا تسجيل ولا بريد إلكتروني ولا إعلانات ولا تتبع.']},
+{h:'أين تُحفظ بياناتك؟',p:['تُحفظ بياناتك (الدخل والبنود والمصاريف والفواتير والأرشيف) في قاعدة بيانات Firebase المرتبطة بحسابك. لا يصل إليها أحد غيرك، لأن لكل حساب مستنداً خاصاً محمياً بقواعد الأمان. ويحتفظ كل جهاز بنسخة مؤقتة في متصفحه ليعمل بسرعة.']},
+{h:'الاستضافة',p:['يُعرض التطبيق عبر خدمة استضافة للملفات الثابتة. قد تسجّل هذه الخدمة بيانات تقنية عامة، مثل تاريخ الزيارة وعنوانها، وفق سياستها الخاصة.']},
+{h:'رمز القفل',p:['رمز القفل اختياري، ويعمل على هذا الجهاز فقط. هو حماية بسيطة وليس تشفيراً قوياً.']},
+{h:'حذف بياناتك',p:['يمكنك مسح كل شيء من الإعدادات، في قسم خيارات الإزالة. ويمكنك أيضاً مسح بيانات الموقع من إعدادات المتصفح.']},
+{h:'التغييرات',p:['إن تغيّرت هذه السياسة فسيُنشر الإصدار الجديد مع سجل التحديثات.']}
+]},
+fr:{title:'Politique de confidentialité',sections:[
+{h:'Ce que nous collectons',p:['Nous ne collectons aucune information personnelle. Pas de compte, pas d’inscription, pas d’e-mail, pas de publicité ni de suivi.']},
+{h:'Où sont vos données ?',p:['Vos données (revenu, postes, dépenses, factures, archives) sont enregistrées dans la base Firebase liée à votre compte. Personne d’autre ne peut y accéder : chaque compte a son propre document, protégé par les règles de sécurité. Chaque appareil garde une copie temporaire dans son navigateur pour travailler plus vite.']},
+{h:'Hébergement',p:['L’application est servie par un service d’hébergement de fichiers statiques. Ce service peut enregistrer des données techniques courantes, comme la date et l’adresse de la visite, selon sa propre politique.']},
+{h:'Code de verrouillage',p:['Le code est facultatif et ne fonctionne que sur cet appareil. C’est une protection simple, pas un chiffrement fort.']},
+{h:'Supprimer vos données',p:['Vous pouvez tout effacer depuis les réglages, dans la section des options de suppression. Vous pouvez aussi effacer les données du site dans les paramètres du navigateur.']},
+{h:'Modifications',p:['Si cette politique change, la nouvelle version sera publiée avec l’historique des mises à jour.']}
+]}
+},
+terms:{
+ar:{title:'شروط الاستخدام',sections:[
+{h:'الاستخدام',p:['هذا التطبيق أداة مساعدة لتنظيم الميزانية الشخصية والعائلية. يمكنك استعماله بحرية لأغراضك الخاصة.']},
+{h:'ليس نصيحة مالية',p:['الأرقام والتنبيهات والنصائح تقديرية، ولا تُعد نصيحة مالية أو قانونية. القرارات تعود إليك.']},
+{h:'الدقة والمسؤولية',p:['أنت مسؤول عن إدخال المبالغ ومراجعتها. التطبيق مقدَّم كما هو، دون ضمان بأنه خالٍ من الأخطاء.']},
+{h:'النسخ الاحتياطي',p:['البيانات محفوظة في حسابك على الإنترنت وعلى أجهزتكم. أنت مسؤول عن حماية كلمة مرورك، وعن الحذف والتعديل الذي تقوم به، وعن الاحتفاظ بنسخ احتياطية. لا نتحمل مسؤولية فقدان البيانات الناتج عن هذه الأفعال.']},
+{h:'التعديلات',p:['يحق لنا تعديل التطبيق أو هذه الشروط في أي وقت، ويُعلن ذلك في سجل التحديثات.']}
+]},
+fr:{title:'Conditions d’utilisation',sections:[
+{h:'Utilisation',p:['Cette application vous aide à organiser votre budget personnel et familial. Vous pouvez l’utiliser librement pour vos besoins propres.']},
+{h:'Ce n’est pas un conseil financier',p:['Les montants, alertes et conseils sont indicatifs. Ils ne constituent ni un conseil financier ni un conseil juridique. Les décisions vous appartiennent.']},
+{h:'Exactitude et responsabilité',p:['Vous êtes responsable de la saisie et de la vérification des montants. L’application est fournie en l’état, sans garantie qu’elle soit exempte d’erreurs.']},
+{h:'Sauvegarde',p:['Les données sont conservées dans votre compte en ligne et sur vos appareils. Vous êtes responsable de la protection de votre mot de passe, des suppressions et modifications que vous effectuez, et de vos sauvegardes. Nous ne sommes pas responsables des pertes de données causées par ces actions.']},
+{h:'Modifications',p:['Nous pouvons modifier l’application ou ces conditions à tout moment. Les changements sont signalés dans l’historique des mises à jour.']}
+]}
+}
+};
+function pageContent(name){
+  if(name==='version'){
+    return '<div class="card"><div class="row"><span class="muted">'+esc(t('versionLbl'))+'</span><b class="num" dir="ltr">v'+esc(APP_VERSION)+'</b></div></div>'+
+      '<div class="card"><h2>'+esc(t('changelogTitle'))+'</h2>'+changelogHtml()+'</div>';
+  }
+  var P=PAGES[name][settings.lang];
+  return P.sections.map(function(sec){
+    return '<div class="card"><h2>'+esc(sec.h)+'</h2>'+
+      (sec.p||[]).map(function(x){return '<p>'+esc(x)+'</p>'}).join('')+
+      (sec.li?'<ul class="clist big">'+sec.li.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'')+'</div>';
+  }).join('');
+}
+function openPage(name){
+  var title=name==='version'?t('rowVersion'):PAGES[name][settings.lang].title;
+  $('#pageHost').innerHTML='<div class="fullpage" role="dialog" aria-modal="true" aria-label="'+esc(title)+'">'+
+    '<div class="pghead"><button class="icon-btn" data-act="page-close" aria-label="'+esc(t('close'))+'">'+ICONS.close+'</button><h1>'+esc(title)+'</h1></div>'+
+    '<div class="pgbody">'+pageContent(name)+'</div></div>';
+}
+
+/* ---------- Toast & modals ---------- */
+function toast(msg,isErr,actLabel,actFn){
+  clearTimeout(toastTimer);
+  var host=$('#toastHost');
+  host.innerHTML='<div id="toast" role="status"'+(isErr?' class="err"':'')+'><span>'+esc(msg)+'</span>'+(actLabel?'<button id="toastAct">'+esc(actLabel)+'</button>':'')+'</div>';
+  if(actLabel){$('#toastAct').addEventListener('click',function(){host.innerHTML='';actFn()})}
+  toastTimer=setTimeout(function(){host.innerHTML=''},actLabel?6000:2600);
+}
+function closeModal(){$('#modalHost').innerHTML=''}
+function openModal(html){
+  $('#modalHost').innerHTML='<div class="overlay" data-act="modal-bg"><div class="modal" role="dialog" aria-modal="true">'+html+'</div></div>';
+  var f=$('#modalHost input');if(f)f.focus();
+}
+function confirmModal(msg,onYes,title){
+  openModal('<h3>'+esc(title||t('confirmTitle'))+'</h3><p>'+esc(msg)+'</p><div class="btns"><button class="btn" data-act="modal-close">'+esc(t('cancel'))+'</button><button class="btn danger" id="confirmYes">'+esc(t('confirmYes'))+'</button></div>');
+  $('#confirmYes').addEventListener('click',function(){closeModal();onYes()});
+}
+function openArchiveModal(){
+  openModal('<h3>'+esc(t('archiveTitle'))+'</h3><p>'+esc(t('archiveDesc'))+'</p>'+
+    '<form data-form="archive" class="stack"><div><label class="f" for="archName">'+esc(t('archiveLabel'))+'</label><input id="archName" type="text" maxlength="60" value="'+esc(monthLabel())+'"></div>'+
+    '<div class="btns"><button type="button" class="btn" data-act="modal-close">'+esc(t('cancel'))+'</button><button type="submit" class="btn primary">'+esc(t('archiveConfirm'))+'</button></div></form>');
+}
+function openNewMonthModal(){
+  openModal('<h3>'+esc(t('newMonth'))+'</h3><p>'+esc(t('newMonthDesc'))+'</p>'+
+    '<form data-form="newmonth" class="stack"><div><label class="f" for="nmName">'+esc(t('archiveLabel'))+'</label><input id="nmName" type="text" maxlength="60" value="'+esc(monthLabel())+'"></div>'+
+    '<div class="btns"><button type="button" class="btn" data-act="modal-close">'+esc(t('cancel'))+'</button><button type="submit" class="btn primary">'+esc(t('newMonthConfirm'))+'</button></div></form>');
+}
+function openQuickAdd(){
+  openModal('<h3>'+esc(t('logHeading'))+'</h3>'+
+    '<form data-form="quickadd" class="stack">'+
+    '<div><label class="f" for="qaCat">'+esc(t('itemLbl'))+'</label><select id="qaCat">'+itemOptions('')+'</select></div>'+
+    '<input id="qaAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="'+esc(t('amountPh'))+'" aria-label="'+esc(t('amountPh'))+'">'+
+    '<input id="qaNote" type="text" maxlength="120" placeholder="'+esc(t('notePh'))+'" aria-label="'+esc(t('notePh'))+'">'+
+    '<div class="btns"><button type="button" class="btn" data-act="modal-close">'+esc(t('cancel'))+'</button><button type="submit" class="btn primary">'+esc(t('addExpense'))+'</button></div></form>');
+  var a=$('#qaAmount');if(a)a.focus();
+}
+function openWelcome(){
+  openModal('<h3>'+esc(t('welcomeTitle'))+'</h3><p>'+esc(t('welcomeDesc'))+'</p>'+
+    '<ol class="steps"><li>'+esc(t('help1'))+'</li><li>'+esc(t('help2'))+'</li><li>'+esc(t('help3'))+'</li></ol>'+
+    '<button class="btn primary block" data-act="welcome-close">'+esc(t('welcomeStart'))+'</button>');
+}
+
+/* ---------- Actions ---------- */
+function addExpense(sel,amount,note){
+  var parts=String(sel).split('|'),catId=parts[0],itemId=parts[1]||'';
+  var cat=catById(catId);
+  if(!(amount>0)||!cat)return false;
+  if(itemId&&!cat.items.some(function(i){return i.id===itemId}))itemId='';
+  state.logs.push({id:uid('l'),catId:catId,itemId:itemId,amount:amount,note:cleanStr(note,120).trim(),date:new Date().toISOString()});
+  saveState(false);
+  var r=itemId?itemRemaining(itemId):null;
+  var label=r?nm(r.item.name):nm(cat.name);
+  var left=r?r.rem:(catTotal(cat)-actualFor(catId));
+  toast(t('toastExpenseLeft')(money(amount),label,money(left)));
+  return true;
+}
+function doArchive(label){
+  label=cleanStr(label,60).trim()||monthLabel();
+  archives.push({id:uid('a'),label:label,savedAt:new Date().toISOString(),state:clone(state)});
+  var ok=persist();
+  if(ok){lastSaved=new Date();updateSavedBadge()}
+  renderSettings();
+  toast(ok?t('toastArchive'):t('toastStorage'),!ok);
+}
+function doNewMonth(label){
+  doArchive(label);
+  state.logs=[];
+  state.bills.forEach(function(b){b.paid=false;b.logId=''});
+  saveState(false);renderAll();showTab('summary');toast(t('toastNewMonth'));
+}
+function toggleBill(id){
+  var b=state.bills.filter(function(x){return x.id===id})[0];if(!b)return;
+  if(!b.paid){
+    var logId='';
+    if(b.catId&&b.amount>0){
+      logId=uid('l');
+      state.logs.push({id:logId,catId:b.catId,amount:b.amount,note:nm(b.name),date:new Date().toISOString()});
+    }
+    b.paid=true;b.logId=logId;
+    toast(t('toastBillPaid'));
+  }else{
+    if(b.logId)state.logs=state.logs.filter(function(l){return l.id!==b.logId});
+    b.paid=false;b.logId='';
+  }
+  saveState(false);renderPlan();renderTracker();renderSummary();
+}
+function removeItem(catId,itemId){
+  var c=catById(catId);if(!c)return;
+  var idx=-1;c.items.forEach(function(i,n){if(i.id===itemId)idx=n});
+  if(idx<0)return;
+  var item=c.items.splice(idx,1)[0];
+  undoStack.push({catId:catId,index:idx,item:item});
+  saveState(false);renderItems();
+  toast(t('toastRemoved')(nm(item.name)),false,t('undo'),undoRemove);
+}
+function undoRemove(){
+  var u=undoStack.pop();if(!u)return;
+  var c=catById(u.catId);if(!c)return;
+  c.items.splice(Math.min(u.index,c.items.length),0,u.item);
+  saveState(false);renderItems();toast(t('toastUndone'));
+}
+function restoreDefaults(){
+  DEFAULT_STATE.categories.forEach(function(dc){
+    var cc=catById(dc.id);if(!cc)return;
+    dc.items.forEach(function(di){
+      if(!cc.items.some(function(i){return i.id===di.id}))cc.items.push(clone(di));
+    });
+  });
+  saveState(false);renderItems();renderSummary();toast(t('toastRestored'));
+}
+function doDanger(kind){
+  if(kind==='logs'){
+    state.logs=[];state.bills.forEach(function(b){b.paid=false;b.logId=''});
+    saveState(false);renderTracker();renderPlan();toast(t('toastLogsCleared'));
+  }else if(kind==='reset'){
+    var logs=state.logs,goals=state.goals;
+    state=defaultState();state.logs=logs;state.goals=goals;
+    saveState(false);renderAll();toast(t('toastReset'));
+  }else if(kind==='all'){
+    state=defaultState();archives=[];undoStack=[];safeDel(LS_DATA);safeDel(LS_ARCH);
+    saveState(false);renderAll();toast(t('toastAllDeleted'));
+  }
+}
+function exportJson(){
+  var data={app:'family-budget',version:2,appVersion:APP_VERSION,exportedAt:new Date().toISOString(),settings:{lang:settings.lang,theme:settings.theme,dark:settings.dark},state:state,archives:archives};
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url;a.download='budget-familial-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url)},2000);
+  settings.lastBackup=new Date().toISOString();persist();
+  if(tab==='summary')renderSummary();
+  toast(t('toastExported'));
+}
+function importJson(file){
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var d=JSON.parse(r.result);
+      var st=sanitizeState(d&&d.state);
+      if(!st)throw new Error('bad');
+      state=st;if(Array.isArray(d.archives))archives=sanitizeArchives(d.archives);undoStack=[];
+      saveState(false);renderAll();toast(t('toastImported'));
+    }catch(e){toast(t('toastImportError'),true)}
+  };
+  r.onerror=function(){toast(t('toastImportError'),true)};
+  r.readAsText(file);
+}
+
+/* ---------- PIN lock ---------- */
+function renderLock(mode){
+  var L=$('#lock');L.hidden=false;$('#app').hidden=true;
+  if(mode==='enter'){
+    L.innerHTML='<form class="lock-card" data-form="pin-enter"><div class="logo">💰</div><h1>'+esc(t('appTitle'))+'</h1><p>'+esc(t('pinEnter'))+'</p>'+
+      '<input id="pinA" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="'+esc(t('pinEnter'))+'"><div class="err" id="pinErr"></div>'+
+      '<button class="btn primary block" type="submit">'+esc(t('pinUnlock'))+'</button></form>';
+  }else{
+    L.innerHTML='<form class="lock-card" data-form="pin-create"><div class="logo">🔒</div><h1>'+esc(t('pinTitle').replace('🔒 ',''))+'</h1><p>'+esc(t('pinCreate'))+'</p>'+
+      '<input id="pinA" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="'+esc(t('pinCreate'))+'">'+
+      '<p>'+esc(t('pinConfirm'))+'</p><input id="pinB" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="'+esc(t('pinConfirm'))+'">'+
+      '<div class="err" id="pinErr"></div><button class="btn primary block" type="submit">'+esc(t('pinSaveBtn'))+'</button>'+
+      '<button class="btn block" type="button" data-act="pin-cancel">'+esc(t('cancel'))+'</button></form>';
+  }
+  setTimeout(function(){var i=$('#pinA');if(i)i.focus()},50);
+}
+function startApp(){
+  unlockedThisRun=true;
+  $('#lock').hidden=true;$('#lock').innerHTML='';$('#app').hidden=false;
+  if(!started){
+    started=true;renderAll();showTab('summary');registerSW();
+    if(!settings.welcomed)openWelcome();
+    else if(settings.prevVersion&&settings.prevVersion!==APP_VERSION)toast(t('toastUpdated')(APP_VERSION));
+    settings.prevVersion='';persist();
+  }else{renderAll();showTab(tab)}
+}
+function registerSW(){
+  if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+    navigator.serviceWorker.register('sw.js?v='+encodeURIComponent(APP_VERSION)).catch(function(){});
+  }
+}
+
+/* ---------- Events ---------- */
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el)return;
+  var a=el.getAttribute('data-act');
+  if(a==='modal-bg'){if(e.target===el)closeModal();return}
+  switch(a){
+   case 'tab':showTab(el.getAttribute('data-tab'));break;
+   case 'save':saveState(true);break;
+   case 'archive-open':openArchiveModal();break;
+   case 'newmonth-open':openNewMonthModal();break;
+   case 'quick-add':openQuickAdd();break;
+   case 'modal-close':closeModal();break;
+   case 'welcome-close':settings.welcomed=true;persist();closeModal();break;
+   case 'remove-item':removeItem(el.getAttribute('data-cat'),el.getAttribute('data-item'));break;
+   case 'restore-defaults':restoreDefaults();break;
+   case 'delete-log':
+     (function(id){
+       state.logs=state.logs.filter(function(l){return l.id!==id});
+       state.bills.forEach(function(b){if(b.logId===id){b.paid=false;b.logId=''}});
+       saveState(false);renderTrackerForm();renderTracker();
+     })(el.getAttribute('data-id'));break;
+   case 'bill-toggle':toggleBill(el.getAttribute('data-id'));break;
+   case 'bill-del':
+     (function(id){state.bills=state.bills.filter(function(b){return b.id!==id});saveState(false);renderPlan();renderSummary()})(el.getAttribute('data-id'));break;
+   case 'goal-del':
+     (function(id){confirmModal(t('confirmDelGoal'),function(){
+       state.goals=state.goals.filter(function(g){return g.id!==id});saveState(false);renderPlan();
+     })})(el.getAttribute('data-id'));break;
+   case 'lang':settings.lang=el.getAttribute('data-lang');persist();renderAll();showTab('settings');break;
+   case 'theme':settings.theme=el.getAttribute('data-theme');persist();applyLook();renderSettings();break;
+   case 'dark':settings.dark=!settings.dark;persist();applyLook();renderSettings();break;
+   case 'export':exportJson();break;
+   case 'import':$('#importFile').value='';$('#importFile').click();break;
+   case 'install':
+     if(installEvt){var ev=installEvt;installEvt=null;ev.prompt();
+       if(ev.userChoice&&ev.userChoice.then)ev.userChoice.then(function(){renderSettings()},function(){renderSettings()});
+       else renderSettings();}
+     break;
+   case 'archive-load':
+     (function(id){var ar=archives.filter(function(x){return x.id===id})[0];if(!ar)return;
+       confirmModal(t('confirmLoad'),function(){state=clone(ar.state);undoStack=[];saveState(false);renderAll();showTab('summary');toast(t('toastArchiveLoaded'))},t('load'));
+     })(el.getAttribute('data-id'));break;
+   case 'archive-del':
+     (function(id){confirmModal(t('confirmDelArchive'),function(){
+       archives=archives.filter(function(x){return x.id!==id});persist();renderSettings();toast(t('toastArchiveDeleted'));
+     })})(el.getAttribute('data-id'));break;
+   case 'danger':
+     (function(kind){var msg={logs:t('confirmLogs'),reset:t('confirmReset'),all:t('confirmAll')}[kind];
+       confirmModal(msg,function(){doDanger(kind)});})(el.getAttribute('data-kind'));break;
+   case 'diag-show':
+     openModal('<h3>'+esc(t('diagTitle'))+'</h3><textarea id="diagText" readonly dir="ltr" rows="9"></textarea>'+
+       '<div class="btns"><button class="btn" data-act="modal-close">'+esc(t('cancel'))+'</button><button class="btn primary" data-act="diag-copy">'+esc(t('diagCopy'))+'</button></div>');
+     $('#diagText').value=diagReport();break;
+   case 'diag-copy':
+     (function(){var ta=$('#diagText'),txt=ta?ta.value:'';
+       if(navigator.clipboard&&navigator.clipboard.writeText){
+         navigator.clipboard.writeText(txt).then(function(){toast(t('toastCopied'))},function(){if(ta)ta.select();toast(t('toastCopyFail'),true)});
+       }else{if(ta)ta.select();toast(t('toastCopyFail'),true)}
+     })();break;
+   case 'diag-clear':safeDel(LS_ERR);renderSettings();break;
+   case 'page':openPage(el.getAttribute('data-page'));break;
+   case 'page-close':$('#pageHost').innerHTML='';break;
+   case 'auth-mode':authMode=el.getAttribute('data-mode');authStep='form';authMsg='';renderAuth();break;
+   case 'auth-signup-toggle':authSignup=!authSignup;authMsg='';renderAuth();break;
+   case 'auth-step':authStep=el.getAttribute('data-step');authMsg='';renderAuth();break;
+   case 'auth-signout':if(fbAuth&&confirm(at('signOutAsk')))fbAuth.signOut();break;
+   case 'pin-change':renderLock('change');break;
+   case 'pin-remove':settings.pin='';persist();renderSettings();toast(t('toastPinRemoved'));break;
+   case 'pin-cancel':startApp();showTab('settings');break;
+  }
+});
+document.addEventListener('input',function(e){
+  var el=e.target;
+  if(el.hasAttribute('data-income')){state.income=num(el.value);scheduleSave();return}
+  if(el.hasAttribute('data-amount')){
+    var c=catById(el.getAttribute('data-cat'));if(!c)return;
+    var it=c.items.filter(function(x){return x.id===el.getAttribute('data-item')})[0];if(!it)return;
+    it.amount=num(el.value);
+    var tt=findBy('data-cattotal',c.id);if(tt)tt.textContent=money(catTotal(c));
+    var ts=findBy('data-isub',it.id);
+    if(ts){ts.textContent=itemSub(it);if(it.amount-actualForItem(it.id)<0)ts.classList.add('over');else ts.classList.remove('over')}
+    scheduleSave();
+  }
+});
+document.addEventListener('change',function(e){
+  if(e.target&&e.target.id==='logFilter'){logFilter=e.target.value;renderTracker()}
+});
+// Forms are handled by script (click on the button / Enter key), not by the browser's own
+// submit. Some viewers (file previews, sandboxed frames) block form submission entirely,
+// and the submit event then never fires.
+function handleForm(f){
+  var kind=f.getAttribute('data-form');
+  if(kind.indexOf('auth-')===0){handleAuth(f,kind);return}
+  if(kind==='additem'){
+    var inp=f.querySelector('input'),name=cleanStr(inp.value,60).trim();if(!name)return;
+    var c=catById(f.getAttribute('data-cat'));if(!c)return;
+    c.items.push({id:uid('i'),name:name,amount:0,custom:true});
+    saveState(false);renderItems();
+  }else if(kind==='expense'){
+    var amt=num($('#expAmount').value);
+    var keep=$('#expCat').value;
+    if(!keep){toast(t('chooseItem'),true);$('#expCat').focus();return}
+    if(!(amt>0)){toast(t('badAmount'),true);$('#expAmount').focus();return}
+    if(addExpense(keep,amt,$('#expNote').value)){
+      renderTrackerForm();$('#expCat').value=keep;renderTracker();renderSummary();renderItems();
+    }
+  }else if(kind==='quickadd'){
+    var qa=num($('#qaAmount').value);
+    if(!$('#qaCat').value){toast(t('chooseItem'),true);$('#qaCat').focus();return}
+    if(!(qa>0)){toast(t('badAmount'),true);$('#qaAmount').focus();return}
+    if(addExpense($('#qaCat').value,qa,$('#qaNote').value)){
+      closeModal();renderTrackerForm();renderTracker();renderSummary();renderItems();
+    }
+  }else if(kind==='archive'){
+    var lbl=$('#archName').value;closeModal();doArchive(lbl);
+  }else if(kind==='newmonth'){
+    var lbl2=$('#nmName').value;closeModal();doNewMonth(lbl2);
+  }else if(kind==='addbill'){
+    var bn=cleanStr($('#billName').value,60).trim(),ba=num($('#billAmount').value),bd=Math.round(num($('#billDay').value));
+    if(!bn||!(ba>0)||bd<1||bd>31){toast(t('badAmount'),true);(!bn?$('#billName'):!(ba>0)?$('#billAmount'):$('#billDay')).focus();return}
+    state.bills.push({id:uid('b'),name:bn,amount:ba,day:bd,catId:$('#billCat').value,paid:false,logId:''});
+    saveState(false);renderPlan();renderSummary();
+  }else if(kind==='addgoal'){
+    var gn=cleanStr($('#goalName').value,60).trim(),gt=num($('#goalTarget').value);
+    if(!gn||!(gt>0)){toast(t('badAmount'),true);(!gn?$('#goalName'):$('#goalTarget')).focus();return}
+    state.goals.push({id:uid('g'),name:gn,target:gt,saved:0});
+    saveState(false);renderPlan();
+  }else if(kind==='goaladd'){
+    var add=num(f.querySelector('input').value);if(!(add>0)){toast(t('badAmount'),true);return}
+    var g=state.goals.filter(function(x){return x.id===f.getAttribute('data-id')})[0];if(!g)return;
+    g.saved+=add;saveState(false);renderPlan();toast(t('toastGoal'));
+  }else if(kind==='pin-enter'){
+    if(hash('fb:'+$('#pinA').value)===settings.pin)startApp();
+    else{$('#pinErr').textContent=t('pinWrong');$('#pinA').value='';$('#pinA').focus()}
+  }else if(kind==='pin-create'){
+    var a=$('#pinA').value,b=$('#pinB').value;
+    if(!/^\d{4,8}$/.test(a)){$('#pinErr').textContent=t('pinShort');return}
+    if(a!==b){$('#pinErr').textContent=t('pinMismatch');return}
+    settings.pin=hash('fb:'+a);persist();startApp();showTab('settings');toast(t('toastPinSet'));
+  }
+}
+document.addEventListener('submit',function(e){
+  var f=e.target.closest('form[data-form]');if(!f)return;
+  e.preventDefault();handleForm(f);
+});
+document.addEventListener('click',function(e){
+  var btn=e.target.closest('button[type=submit]');if(!btn)return;
+  var f=btn.closest('form[data-form]');if(!f)return;
+  e.preventDefault();handleForm(f);
+});
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Enter'||e.isComposing)return;
+  var inp=e.target;if(!inp||inp.tagName!=='INPUT')return;
+  var f=inp.closest('form[data-form]');if(!f)return;
+  e.preventDefault();handleForm(f);
+});
+$('#importFile').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];if(f)confirmModal(t('confirmImport'),function(){importJson(f)},t('importJson'))});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeModal();$('#pageHost').innerHTML=''}});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&started){clearTimeout(saveTimer);persist()}});
+window.addEventListener('pagehide',function(){if(started){persist()}});
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installEvt=e;if(started)renderSettings()});
+window.addEventListener('appinstalled',function(){installEvt=null;if(started)renderSettings()});
+setInterval(function(){if(started)updateSavedBadge()},30000);
+
+window.addEventListener('error',function(e){logError(e&&e.message?e.message:'error',(e&&e.filename?e.filename.split('/').pop():'')+':'+(e&&e.lineno||0))});
+window.addEventListener('unhandledrejection',function(e){logError('promise: '+(e&&e.reason&&e.reason.message?e.reason.message:String(e&&e.reason)),'')});
+
+/* ---------- Shared storage: the page's database when this view has one ---------- */
+var REMOTE_PATH='budget/main', dbRef=null, dbReady=false, remoteLoaded=false;
+var remoteJSON='', remoteBusy=false, remotePending=false, remoteTimer=null, remoteRetry=null;
+function scheduleRemote(){
+  if(!dbRef)return;
+  clearTimeout(remoteTimer);
+  remoteTimer=setTimeout(remoteWrite,400);
+}
+function remoteWrite(){
+  if(!dbRef)return;
+  if(remoteBusy){remotePending=true;return}
+  var json=JSON.stringify({state:state,archives:archives});
+  if(json===remoteJSON)return;
+  remoteBusy=true;
+  dbRef.set({state:state,archives:archives,v:2,updatedAt:new Date().toISOString()}).then(function(){
+    remoteJSON=json;lastSaved=new Date();if(started)updateSavedBadge();
+  },function(e){
+    var code=(e&&e.code)||'';
+    logError('db set: '+code,'remoteWrite');
+    if(code==='unavailable'){clearTimeout(remoteRetry);remoteRetry=setTimeout(remoteWrite,5000)}
+    else toast(code==='quota_exceeded'||code==='resource-exhausted'?t('toastQuota'):t('toastRemoteFail'),true);
+  }).then(function(){
+    remoteBusy=false;
+    if(remotePending){remotePending=false;remoteWrite()}
+  });
+}
+function applyRemote(d){
+  var st=sanitizeState(d&&d.state);
+  if(!st)return;
+  var ar=sanitizeArchives(d.archives);
+  var json=JSON.stringify({state:st,archives:ar});
+  if(json===remoteJSON)return;
+  remoteJSON=json;
+  state=st;archives=ar;undoStack=[];
+  persist(); // keeps this browser's copy; scheduleRemote sees identical data and writes nothing
+  if(started){renderAll();showTab(tab)}
+}
+/* ---- Accounts: Firebase sign-in, one private document per account ---- */
+var FIREBASE_CONFIG=null; // paste the firebaseConfig object from the Firebase console here
+var fbAuth=null, fbUser=null, fbUid='', unsubRemote=null, fbConfirm=null, fbVerifier=null;
+var authMode='email', authStep='form', authSignup=false, authBusy=false, authMsg='', authIsErr=false;
+var unlockedThisRun=false;
+var COUNTRIES=[['+212','المغرب 🇲🇦 · Maroc'],['+33','فرنسا 🇫🇷 · France'],['+213','الجزائر 🇩🇿 · Algérie'],['+216','تونس 🇹🇳 · Tunisie'],['+971','الإمارات 🇦🇪 · EAU'],['+966','السعودية 🇸🇦 · Arabie'],['+1','الولايات المتحدة 🇺🇸 · USA']];
+var AUTHT={
+ ar:{byEmail:'بالبريد',byPhone:'برقم الهاتف',email:'البريد الإلكتروني',password:'كلمة المرور',phone:'رقم الهاتف',code:'الرمز المرسل إليك',signin:'تسجيل الدخول',signup:'إنشاء حساب',noAccount:'ليس لديّ حساب',haveAccount:'لديّ حساب',forgot:'نسيت كلمة المرور؟',resetSend:'أرسل رابط إعادة التعيين',resetSent:'أرسلنا رابط إعادة التعيين إلى بريدك.',sendCode:'إرسال الرمز',confirm:'تأكيد',back:'رجوع',needFields:'املأ جميع الحقول',needPhone:'أدخل رقم هاتفك',loginDesc:'بياناتك تُحفظ في حسابك وتظهر على كل جهاز تدخل منه بالحساب نفسه.',accountTitle:'الحساب',signOut:'تسجيل الخروج',signOutAsk:'تسجيل الخروج من هذا الجهاز؟ البيانات تبقى محفوظة في حسابك.',syncOk:'متزامن ✓',syncWait:'جارٍ المزامنة…',
+  err:{'auth/invalid-email':'البريد الإلكتروني غير صحيح','auth/invalid-credential':'البريد أو كلمة المرور غير صحيحة','auth/wrong-password':'كلمة المرور غير صحيحة','auth/user-not-found':'لا يوجد حساب بهذا البريد','auth/email-already-in-use':'هذا البريد مسجّل بالفعل، اختر تسجيل الدخول','auth/weak-password':'كلمة المرور قصيرة (6 أحرف على الأقل)','auth/invalid-phone-number':'رقم الهاتف غير صحيح','auth/missing-phone-number':'أدخل رقم هاتفك','auth/invalid-verification-code':'الرمز غير صحيح','auth/code-expired':'انتهت صلاحية الرمز، اطلب رمزاً جديداً','auth/too-many-requests':'محاولات كثيرة، حاول لاحقاً','auth/network-request-failed':'تعذّر الاتصال بالإنترنت','auth/unauthorized-domain':'هذا الموقع غير مسموح به في إعدادات Firebase (Authorized domains)','auth/operation-not-allowed':'طريقة الدخول هذه غير مفعّلة في Firebase','auth/captcha-check-failed':'فشل التحقق، أعد المحاولة','generic':'حدث خطأ، حاول مرة أخرى'}},
+ fr:{byEmail:'E-mail',byPhone:'Téléphone',email:'E-mail',password:'Mot de passe',phone:'Numéro de téléphone',code:'Code reçu',signin:'Se connecter',signup:'Créer un compte',noAccount:'Je n’ai pas de compte',haveAccount:'J’ai déjà un compte',forgot:'Mot de passe oublié ?',resetSend:'Envoyer le lien de réinitialisation',resetSent:'Le lien de réinitialisation a été envoyé à votre e-mail.',sendCode:'Envoyer le code',confirm:'Confirmer',back:'Retour',needFields:'Remplissez tous les champs',needPhone:'Saisissez votre numéro',loginDesc:'Vos données sont enregistrées dans votre compte et apparaissent sur chaque appareil où vous vous connectez.',accountTitle:'Compte',signOut:'Se déconnecter',signOutAsk:'Se déconnecter de cet appareil ? Les données restent dans votre compte.',syncOk:'Synchronisé ✓',syncWait:'Synchronisation…',
+  err:{'auth/invalid-email':'E-mail invalide','auth/invalid-credential':'E-mail ou mot de passe incorrect','auth/wrong-password':'Mot de passe incorrect','auth/user-not-found':'Aucun compte avec cet e-mail','auth/email-already-in-use':'Cet e-mail est déjà utilisé, connectez-vous','auth/weak-password':'Mot de passe trop court (6 caractères minimum)','auth/invalid-phone-number':'Numéro invalide','auth/missing-phone-number':'Saisissez votre numéro','auth/invalid-verification-code':'Code incorrect','auth/code-expired':'Code expiré, demandez-en un nouveau','auth/too-many-requests':'Trop de tentatives, réessayez plus tard','auth/network-request-failed':'Connexion Internet impossible','auth/unauthorized-domain':'Domaine non autorisé dans Firebase (Authorized domains)','auth/operation-not-allowed':'Ce mode de connexion n’est pas activé dans Firebase','auth/captcha-check-failed':'Vérification échouée, réessayez','generic':'Une erreur est survenue, réessayez'}}
+};
+function at(k){var d=AUTHT[settings.lang]||AUTHT.ar;return d[k]||AUTHT.ar[k]||''}
+function authErrText(e){var d=(AUTHT[settings.lang]||AUTHT.ar).err;return d[(e&&e.code)||'']||d.generic}
+function initFirebase(){
+  if(!FIREBASE_CONFIG||!window.firebase||!firebase.auth||!firebase.firestore)return false;
+  try{
+    if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);
+    fbAuth=firebase.auth();
+    return true;
+  }catch(e){logError('firebase init: '+(e&&e.message),'initFirebase');return false}
+}
+function listenRef(ref){
+  if(unsubRemote){try{unsubRemote()}catch(e){}unsubRemote=null}
+  dbRef=ref;dbReady=true;remoteLoaded=false;remoteJSON='';
+  var slow=setTimeout(function(){if(!remoteLoaded)toast(t('toastSlow'),true)},10000);
+  unsubRemote=dbRef.onSnapshot(function(snap){
+    if(snap.metadata.hasPendingWrites)return;
+    if(snap.metadata.fromCache)return;
+    clearTimeout(slow);remoteLoaded=true;
+    if(!snap.exists){remoteWrite();return}
+    applyRemote(snap.data());
+  },function(e){
+    clearTimeout(slow);
+    logError('db: '+(e&&e.code),'subscribe');
+    toast(t('toastOffline'),true);
+  });
+}
+function attachAccount(uid){
+  fbUid=uid;
+  listenRef(firebase.firestore().collection('budget').doc(uid));
+}
+function detachAccount(){
+  fbUid='';
+  if(unsubRemote){try{unsubRemote()}catch(e){}unsubRemote=null}
+  clearTimeout(remoteTimer);
+  dbRef=null;dbReady=false;remoteLoaded=false;remoteJSON='';
+}
+function startAccounts(){
+  fbAuth.onAuthStateChanged(function(user){
+    fbUser=user||null;
+    if(!user){
+      // signed out (or first visit): this device keeps no copy of another account's data
+      detachAccount();
+      state=defaultState();archives=[];undoStack=[];
+      persist();
+      unlockedThisRun=false;authStep='form';authMsg='';
+      renderAuth();
+      return;
+    }
+    attachAccount(user.uid);
+    if(!unlockedThisRun){
+      if(settings.pin)renderLock('enter');else startApp();
+    }else if(started)renderAll();
+  });
+}
+function startShared(){
+  // no Firebase here: use the artifact database when this view has it, otherwise this browser only
+  Promise.resolve((window.claude&&typeof window.claude.use==='function')?window.claude.use('db'):null).then(function(db){
+    if(!db)return;
+    listenRef(db.doc(REMOTE_PATH));
+    if(started)renderSummary();
+  }).catch(function(e){logError('db start: '+(e&&e.message),'startShared')});
+}
+function authSet(msg,isErr){
+  authMsg=msg;authIsErr=!!isErr;
+  var m=$('#authMsg');if(m){m.textContent=msg;m.className=isErr?'err':'ok'}
+}
+function renderAuth(){
+  var L=$('#lock');L.hidden=false;$('#app').hidden=true;
+  var tabs='<div class="seg"><button class="btn'+(authMode==='email'?' on':'')+'" data-act="auth-mode" data-mode="email">'+esc(at('byEmail'))+'</button><button class="btn'+(authMode==='phone'?' on':'')+'" data-act="auth-mode" data-mode="phone">'+esc(at('byPhone'))+'</button></div>';
+  var body='';
+  if(authMode==='email'&&authStep==='reset'){
+    body='<form class="stack" data-form="auth-reset"><div><label class="f" for="authEmail">'+esc(at('email'))+'</label><input id="authEmail" type="email" autocomplete="email" dir="ltr"></div>'+
+      '<button class="btn primary block" type="submit">'+esc(at('resetSend'))+'</button><button class="btn block" type="button" data-act="auth-step" data-step="form">'+esc(at('back'))+'</button></form>';
+  }else if(authMode==='email'){
+    body='<form class="stack" data-form="auth-email"><div><label class="f" for="authEmail">'+esc(at('email'))+'</label><input id="authEmail" type="email" autocomplete="email" dir="ltr"></div>'+
+      '<div><label class="f" for="authPass">'+esc(at('password'))+'</label><input id="authPass" type="password" autocomplete="current-password" dir="ltr"></div>'+
+      '<button class="btn primary block" type="submit">'+esc(authSignup?at('signup'):at('signin'))+'</button>'+
+      '<button class="btn block" type="button" data-act="auth-signup-toggle">'+esc(authSignup?at('haveAccount'):at('noAccount'))+'</button>'+
+      (authSignup?'':'<button class="btn block" type="button" data-act="auth-step" data-step="reset">'+esc(at('forgot'))+'</button>')+'</form>';
+  }else if(authStep==='code'){
+    body='<form class="stack" data-form="auth-code"><div><label class="f" for="authCode">'+esc(at('code'))+'</label><input id="authCode" type="text" inputmode="numeric" autocomplete="one-time-code" dir="ltr"></div>'+
+      '<button class="btn primary block" type="submit">'+esc(at('confirm'))+'</button><button class="btn block" type="button" data-act="auth-step" data-step="form">'+esc(at('back'))+'</button></form>';
+  }else{
+    var opts=COUNTRIES.map(function(c){return '<option value="'+esc(c[0])+'">'+esc(c[1]+' '+c[0])+'</option>'}).join('');
+    body='<form class="stack" data-form="auth-phone"><div><label class="f" for="authPhone">'+esc(at('phone'))+'</label>'+
+      '<div class="authphone"><select id="authCC" aria-label="'+esc(at('phone'))+'">'+opts+'</select><input id="authPhone" type="tel" inputmode="tel" autocomplete="tel-national" dir="ltr" placeholder="6 12 34 56 78"></div></div>'+
+      '<button class="btn primary block" type="submit">'+esc(at('sendCode'))+'</button></form>';
+  }
+  L.innerHTML='<div class="lock-card"><div class="logo">💰</div><h1>'+esc(t('appTitle'))+'</h1><p>'+esc(at('loginDesc'))+'</p>'+tabs+body+
+    '<div id="authMsg" class="'+(authIsErr?'err':'ok')+'" role="status">'+esc(authMsg)+'</div><div id="recaptcha-container"></div></div>';
+  setTimeout(function(){var i=$('#authEmail')||$('#authPhone')||$('#authCode');if(i)i.focus()},50);
+}
+function handleAuth(f,kind){
+  if(!fbAuth||authBusy)return;
+  if(kind==='auth-email'){
+    var em=$('#authEmail').value.trim(),pw=$('#authPass').value;
+    if(!em||!pw){authSet(at('needFields'),true);return}
+    authBusy=true;
+    var p=authSignup?fbAuth.createUserWithEmailAndPassword(em,pw):fbAuth.signInWithEmailAndPassword(em,pw);
+    p.then(function(){authBusy=false},function(e){authBusy=false;authSet(authErrText(e),true)});
+  }else if(kind==='auth-reset'){
+    var re=$('#authEmail').value.trim();
+    if(!re){authSet(at('needFields'),true);return}
+    authBusy=true;
+    fbAuth.sendPasswordResetEmail(re).then(function(){authBusy=false;authStep='form';authSet(at('resetSent'),false);renderAuth()},function(e){authBusy=false;authSet(authErrText(e),true)});
+  }else if(kind==='auth-phone'){
+    var ph=$('#authCC').value+$('#authPhone').value.replace(/[^0-9]/g,'').replace(/^0+/,'');
+    if(ph.length<8){authSet(at('needPhone'),true);return}
+    authBusy=true;
+    try{
+      if(fbVerifier){try{fbVerifier.clear()}catch(x){}}
+      fbVerifier=new firebase.auth.RecaptchaVerifier('recaptcha-container',{size:'invisible'});
+    }catch(x){authBusy=false;authSet(authErrText(x),true);return}
+    fbAuth.signInWithPhoneNumber(ph,fbVerifier).then(function(cr){authBusy=false;fbConfirm=cr;authStep='code';authSet('',false);renderAuth()},function(e){authBusy=false;fbVerifier=null;authSet(authErrText(e),true)});
+  }else if(kind==='auth-code'){
+    var code=$('#authCode').value.trim();
+    if(!fbConfirm||!code){authSet(at('needFields'),true);return}
+    authBusy=true;
+    fbConfirm.confirm(code).then(function(){authBusy=false;fbConfirm=null},function(e){authBusy=false;authSet(authErrText(e),true)});
+  }
+}
+function accountCard(){
+  if(!fbAuth)return '';
+  var u=fbUser||{};
+  return '<div class="card"><h2>'+esc(at('accountTitle'))+'</h2><div class="small" dir="ltr" style="font-weight:800">'+esc(u.email||u.phoneNumber||'')+'</div>'+
+    '<div class="small muted" style="margin-top:6px">'+esc(remoteLoaded?at('syncOk'):at('syncWait'))+'</div>'+
+    '<div class="btns" style="margin-top:10px"><button class="btn danger" data-act="auth-signout">'+esc(at('signOut'))+'</button></div></div>';
+}
+
+/* ---------- Boot ---------- */
+load();
+applyLook();
+if(initFirebase()){renderAuth();startAccounts()}
+else{if(settings.pin)renderLock('enter');else startApp();startShared()}
+})();
+</script>
+</body>
+</html>

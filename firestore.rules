@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Each account reads and writes only its own document: budget/<user id>.
+    match /budget/{uid} {
+      allow read, write: if request.auth != null
+                         && request.auth.uid == uid
+                         && request.resource.size < 900000;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
